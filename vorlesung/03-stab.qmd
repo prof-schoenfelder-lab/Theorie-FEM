@@ -869,9 +869,9 @@ Am Stabende ist $u(L) = 1{,}437\,\text{mm}$ und $\sigma(L) = 250\,\text{MPa}$.
 
 ::: {.links}
 ```mathematica
-Plot[uex, {x, 0, 1000}, PlotTheme -> {"Detailed", "LargeLabels"},
+Plot[uex, {x, 0, 1000}, PlotLegends -> None, PlotTheme -> {"Detailed", "LargeLabels"},
   FrameLabel -> {"x in mm", "u in mm"}]
-Plot[sigex, {x, 0, 1000}, PlotTheme -> {"Detailed", "LargeLabels"},
+Plot[sigex, {x, 0, 1000}, PlotLegends -> None, PlotTheme -> {"Detailed", "LargeLabels"},
   FrameLabel -> {"x in mm", "σ in MPa"}]
 ```
 :::
@@ -1061,4 +1061,12 @@ Stabelement je Abschnitt: Elementsteifigkeitsmatrizen, Inzidenzmatrizen, Zusamme
 Spannungen. Vergleichen Sie mit der exakten Lösung und mit Ritz (Übung `02-welle-ritz`).
 
 [Aufgabe herunterladen (Mathematica)](../mathematica/03-welle-fem-task.nb){download="03-welle-fem-task.nb"}
+:::
+
+::: {.aufgabe}
+**Stabsystem aus Aluminium und Stahl.** Das beidseitig eingespannte Stabsystem aus Vorlesung 2 (Aluminium,
+Stahl, Aluminium mit den Kräften $2F$ und $5F$), jetzt mit der FEM: drei Elemente, vier Freiheitsgrade. Gesucht
+sind Verschiebungen, Lagerkräfte, Spannungen und Stabkräfte.
+
+[Aufgabe herunterladen (Mathematica)](../mathematica/03-stabsystem-fem-task.nb){download="03-stabsystem-fem-task.nb"}
 :::

@@ -706,7 +706,57 @@ def element_hinweis():
     return abb.speichern(ZIEL / "element-hinweis.svg")
 
 
+def _stabsystem_grund(e, x0, y, s=2.4, sq=2.8):
+    """Alu – Stahl – Alu zwischen zwei Wänden (Übung 03-stabsystem-fem); gibt Knoten-x und halbe Höhen zurück."""
+    xa = [x0, x0 + 80 * s, x0 + 115 * s, x0 + 225 * s]
+    h = [12 / 2 * sq, 22 / 2 * sq, 12 / 2 * sq]
+    e.append(einspannung(xa[0], y, 90))
+    e.append(einspannung(xa[3], y, 90, seite="rechts"))
+    for i in range(3):
+        e.append(_stab(xa[i], xa[i + 1], y, h[i]))
+    return xa, h
+
+
+def aufgabe_stabsystem():
+    """Systemskizze: beidseitig eingespanntes Stabsystem Alu – Stahl – Alu mit 2F und 5F."""
+    abb = Abbildung(820, 330, "Stabsystem aus Aluminium und Stahl")
+    y = 130
+    e = abb.ebene("system", "System")
+    xa, h = _stabsystem_grund(e, 130, y)
+    e.append(_x_achse(xa[0], y, laenge=46))
+    e.append(_kraft(xa[1] - 80, xa[1], y, "2F", h[0]))
+    e.append(_kraft(xa[2] + 80, xa[2], y, "5F", h[2]))
+    for i, (name, q) in enumerate((("Aluminium", "12 × 12"), ("Stahl", "22 × 22"), ("Aluminium", "12 × 12"))):
+        xm = (xa[i] + xa[i + 1]) / 2
+        e.append(notiz(xm, y - h[1] - 18, [name], "#444444", 15, anker="middle"))
+        e.append(notiz(xm, y + h[1] + 20, [q], "#444444", 14, anker="middle"))
+    for i, l in enumerate((80, 35, 110)):
+        e.append(mass(xa[i], y + h[1], xa[i + 1], y + h[1], f"[{l}]", abstand=-62))
+    e.append(notiz(xa[3], y + h[1] + 120, ["Maße in mm, quadratische Querschnitte"], "#666666", 14, anker="end"))
+    return abb.speichern(ZIEL / "aufgabe-stabsystem.svg")
+
+
+def aufgabe_stabsystem_fe():
+    """FE-Modell: drei Elemente, vier Systemfreiheitsgrade von links nach rechts, Knotenkräfte."""
+    abb = Abbildung(820, 330, "Stabsystem: Elemente und Freiheitsgrade")
+    y = 140
+    e = abb.ebene("modell", "Modell")
+    xa, h = _stabsystem_grund(e, 130, y)
+    for xk in xa:
+        e.append(kreis(xk, y, 4.6))
+    e.append(text(xa[0] + 4, y - h[1] - 26, "p_1 = [0]", GR, 20, anker="start"))
+    e.append(text(xa[3] - 4, y - h[1] - 26, "p_4 = [0]", GR, 20, anker="end"))
+    e.append(_dof(xa[1], y, "p_2", h[1], laenge=46))
+    e.append(_dof(xa[2], y, "p_3", h[1], laenge=46))
+    e.append(_kraft(xa[1] - 80, xa[1] - 4, y, "2F", h[0]))
+    e.append(_kraft(xa[2] + 136, xa[2] + 56, y, "5F", h[2]))
+    for i in range(3):
+        e.append(nummer((xa[i] + xa[i + 1]) / 2, y + h[1] + 22, i + 1, r=10))
+        e.append(mass(xa[i], y + h[1], xa[i + 1], y + h[1], f"L^{{({i + 1})}}", abstand=-62))
+    return abb.speichern(ZIEL / "aufgabe-stabsystem-fe.svg")
+
+
 if __name__ == "__main__":
     for fn in (welle_ritz, matrizen, system, element, ergebnis, zusammenbau, zusammenfassung,
-               aufgabe_konisch, element_hinweis):
+               aufgabe_konisch, element_hinweis, aufgabe_stabsystem, aufgabe_stabsystem_fe):
         print(fn())
