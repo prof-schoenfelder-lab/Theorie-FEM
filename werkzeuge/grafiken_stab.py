@@ -654,6 +654,59 @@ def matrizen():
     return abb.speichern(ZIEL / "matrizen.svg")
 
 
+# ---------------------------------------------------------------- Bilder für die Übungsnotebooks
+def aufgabe_konisch():
+    """Systemskizze für die Übung 03-stab-konisch-fem: konischer Stab, Lager, Zugkraft, Bemaßung."""
+    abb = Abbildung(820, 300, "Konischer Zugstab")
+    x0, lp, y = 120, 540, 120
+    x1 = x0 + lp
+    s = 0.45
+    e = abb.ebene("system", "System")
+    e.append(polylinie([(x0, y - s * A0), (x1, y - s * A1), (x1, y + s * A1), (x0, y + s * A0)],
+                       "#000000", 1.25, FARBE["bauteil"], schliessen=True))
+    e.append(linie(x0, y, x1, y, GRAU, 0.8, "8 3 2 3"))
+    e.append(wandgelenk(x0, y, 60))
+    e.append(loslager(x1, y, 12))
+    e.append(_x_achse(x0, y))
+    e.append(_kraft(x1 + 4, x1 + 84, y, "F", s * A1))
+    e.append(mass(x0, y + s * A0, x1, y + s * A0, "L", abstand=-38))
+    e.append(text(x0 + 16, y + s * A0 - 16, "A_0", GR, anker="start"))
+    e.append(text(x1 - 4, y - s * A1 - 16, "A_1", GR, anker="end"))
+    e.append(text(x0 + lp / 2, y - s * A(L / 2) - 18, "E, A(x)", GR))
+    return abb.speichern(ZIEL / "aufgabe-konisch.svg")
+
+
+def element_hinweis():
+    """Hinweisbild für die Übungen: lineares Stabelement mit allen Elementgrößen, p^e, q^e, K^e, N^e."""
+    abb = Abbildung(800, 420, "Lineares Stabelement")
+    xa, xb, y = 230, 560, 85
+    e = abb.ebene("element", "Element")
+    e.append(_element_kasten(xa, xb, y, 22))
+    e.append(kreis(xa, y, 4.6))
+    e.append(kreis(xb, y, 4.6))
+    e.append(text((xa + xb) / 2 + 30, y - 46, "E^e, A^e", GR))
+    e.append(linie((xa + xb) / 2 + 10, y - 34, (xa + xb) / 2 - 4, y - 16, GR, 0.9))
+    e.append(mass(xa, y + 22, xb, y + 22, "L^e", abstand=-30))
+    e.append(_x_achse(xa, y, "x^e", laenge=110))
+    e.append(_dof(xa, y, "p_2^e", 22, laenge=50))
+    e.append(_dof(xb, y, "p_1^e", 22, laenge=50))
+    e.append(_kraft(xa - 84, xa - 4, y, "q_2^e", 22))
+    e.append(_kraft(xb + 62, xb + 142, y, "q_1^e", 22))
+    P = [["p_1^e"], ["p_2^e"]]
+    Q = [["q_1^e"], ["q_2^e"]]
+    e.append(_zeile(60, 250, ["*p*^e =", (P, 56, 34, None)], 24))
+    e.append(_zeile(60, 355, ["*q*^e =", (Q, 56, 34, None)], 24))
+    e.append(_fx(330, 250, "*K*^e =", "#000000", 24, anker="start"))
+    e.append(_bruch(448, 250, "", "E^e A^e", "L^e", "", "#000000", 24))
+    svg, _ = _matrix(500, 250 - 34, [["[1]", "−[1]"], ["−[1]", "[1]"]], 52, 34, 22)
+    e.append(svg)
+    e.append(_fx(330, 355, "*N*^e =", "#000000", 24, anker="start"))
+    svg, _ = _matrix(425, 355 - 28, [[("", "x^e", "L^e"), ("[1] −", "x^e", "L^e")]], 88, 56, 22)
+    e.append(svg)
+    return abb.speichern(ZIEL / "element-hinweis.svg")
+
+
 if __name__ == "__main__":
-    for fn in (welle_ritz, matrizen, system, element, ergebnis, zusammenbau, zusammenfassung):
+    for fn in (welle_ritz, matrizen, system, element, ergebnis, zusammenbau, zusammenfassung,
+               aufgabe_konisch, element_hinweis):
         print(fn())
