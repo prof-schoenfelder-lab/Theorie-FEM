@@ -1,0 +1,893 @@
+---
+title: "Stabelement: veränderlicher Querschnitt, quadratischer Ansatz, Eigengewicht"
+pagetitle: "Stabelement: quadratischer Ansatz und Eigengewicht"
+subtitle: "Theorie der Finite-Elemente-Methode · Vorlesung 4"
+page-layout: full
+---
+
+::: {.merke}
+**Worum geht es?** In Vorlesung 3 haben wir das lineare Stabelement mit konstantem Querschnitt hergeleitet und den
+konischen Stab mit drei Elementen gerechnet. Jetzt bauen wir das Element aus: mit **veränderlichem Querschnitt**
+$A^e(x^e)$, mit einem **quadratischen Ansatz** und mit **Lasten im Element**, etwa dem Eigengewicht. Der Ablauf der
+FEM bleibt derselbe, es kommen nur neue Elementmatrizen und ein Elementlastvektor dazu.
+:::
+
+## Geht das besser?
+
+:::: {.scrolly svg="../grafiken/stabelement/einstieg.svg"}
+
+::: {.schritt zeige="stab achsen v3"}
+### Rückblick: drei lineare Elemente
+
+Der konische Zugstab aus Vorlesung 3: Mit drei linearen Elementen ist die Verschiebung ein Polygonzug, am Stabende
+fehlen $3{,}6\,\%$. Jedes Element hatte einen **konstanten** Querschnitt, den Wert in der Elementmitte.
+
+Zwei Fragen:
+
+- War es richtig, den Querschnitt in der Elementmitte zu nehmen? Der Stab ist ja **konisch**.
+- Wie wird die Lösung genauer?
+:::
+
+::: {.schritt zeige="stab achsen v3 mehr" dimmen="v3"}
+### Weg 1: mehr Elemente
+
+Der naheliegende Weg: das Netz verfeinern. Mit sechs linearen Elementen fehlen am Stabende nur noch $1{,}0\,\%$.
+Das Beispiel [Konischer Stab: Elementanzahl und Konvergenz](../beispiele/stab-konvergenz/index.html) aus Vorlesung 3
+zeigt, wie der Fehler mit der Elementanzahl sinkt.
+
+Jedes Element bleibt dabei einfach: linear, zwei Knoten, eine $2 \times 2$-Matrix.
+:::
+
+::: {.schritt zeige="stab achsen v3 mehr quad" dimmen="v3 mehr"}
+### Weg 2: ein höherer Ansatz
+
+Der andere Weg: bessere Elemente. Mit einem **quadratischen Ansatz** in jedem Element ist die Verschiebung im
+Element eine Parabel. Schon mit **zwei** quadratischen Elementen fehlen am Stabende nur noch $0{,}49\,\%$.
+
+Beides kombinieren FEM-Programme: Man wählt den Elementtyp (linear, quadratisch) und die Feinheit des Netzes. In
+dieser Vorlesung leiten wir das quadratische Element her.
+:::
+
+::::
+
+## Das lineare Element mit veränderlichem Querschnitt
+
+:::: {.scrolly svg="../grafiken/stabelement/element-linear.svg"}
+
+::: {.schritt zeige="element a_verlauf"}
+### Der Querschnitt im Element
+
+Der Querschnitt soll sich im Element **linear** ändern, von $A_2^e$ am linken Knoten bis $A_1^e$ am rechten. Die
+Indizes folgen den Freiheitsgraden: $2$ links, $1$ rechts.
+
+$$
+A^e(x^e) = A_2^e + \frac{A_1^e - A_2^e}{L^e}\,x^e
+$$
+
+In der Elementsteifigkeitsmatrix bleibt $A^e(x^e)$ jetzt im Integral stehen:
+
+$$
+\mathbf{K}^e = \int_0^{L^e} \mathbf{N}^e{}'^{\mathsf{T}}\, E^e A^e(x^e)\, \mathbf{N}^e{}'\,\mathrm{d}x^e
+$$
+
+Der Ansatz ist derselbe wie in Vorlesung 3.
+
+```mathematica
+Ne = {Subscript[x, e]/Subscript[L, e],
+   1 - Subscript[x, e]/Subscript[L, e]};
+dNe = D[Ne, Subscript[x, e]];
+Ae = Subscript[A2, e] + (Subscript[A1, e] -
+     Subscript[A2, e]) Subscript[x, e]/
+    Subscript[L, e];
+```
+
+In Mathematica steht $A_1^e$ als `Subscript[A1, e]`.
+:::
+
+::: {.schritt zeige="element a_verlauf mittel"}
+### Integration: die mittlere Fläche
+
+$\mathbf{N}^e{}'$ ist konstant und kommt vor das Integral. Übrig bleibt das Integral über den Querschnitt:
+
+$$
+\begin{aligned}
+\mathbf{K}^e &= \frac{E^e}{(L^e)^2}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+\int_0^{L^e} A^e(x^e)\,\mathrm{d}x^e \\
+&= \frac{E^e}{(L^e)^2}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+L^e\,\frac{A_1^e + A_2^e}{2}
+\end{aligned}
+$$
+
+Das Integral ist die Fläche unter der Geraden, ein Trapez. Also:
+
+$$
+\mathbf{K}^e = \frac{E^e A_m^e}{L^e}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix},
+\qquad A_m^e = \frac{A_1^e + A_2^e}{2}
+$$
+
+```mathematica
+KeAlin = Integrate[Subscript[Em, e] Ae
+     Transpose[{dNe}] . {dNe},
+    {Subscript[x, e], 0, Subscript[L, e]}];
+KeAlin // Factor // MatrixForm
+```
+:::
+
+::: {.schritt zeige="element a_verlauf mittel"}
+### Was heißt das für Vorlesung 3?
+
+Beim linearen Element zählt nur die **mittlere Fläche** $A_m^e$. Bei linearem Querschnittsverlauf ist sie genau die
+Fläche in der **Elementmitte**. In Vorlesung 3 haben wir also exakt integriert: Das Ergebnis
+$u(L) = 1{,}386\,\text{mm}$ mit drei Elementen bleibt.
+
+Die Ursache für die $3{,}6\,\%$ Fehler ist deshalb nicht der Querschnitt, sondern der **lineare Ansatz**: Die exakte
+Verschiebung ist im konischen Stab keine Gerade.
+
+::: {.vertiefung titel="Ausführlicher: gilt das immer?"}
+Nur für das lineare Element mit linearem $A^e(x^e)$. Ändert sich der Querschnitt anders, etwa beim Kreiskegel mit
+$A \sim d^2$, ist der Mittelwert über das Element nicht mehr der Wert in der Mitte. Und beim quadratischen Element
+gleich unten reicht ein Mittelwert gar nicht mehr.
+:::
+:::
+
+::: {.schritt zeige="element spannung"}
+### Dehnung und Spannung in Matrixschreibweise
+
+Die Dehnung ist die Ableitung der Verschiebung. Wir schreiben die Ableitung als **Ableitungsmatrix**
+$\mathbf{D}^e = \left[\frac{\mathrm{d}}{\mathrm{d}x^e}\right]$, die Steifigkeit des Materials als
+$\mathbf{C}^e = \left[E^e\right]$:
+
+$$
+\begin{aligned}
+\varepsilon^e &= \mathbf{D}^e\,u^e = \mathbf{D}^e\mathbf{N}^e\,\mathbf{p}^e \\
+\sigma^e &= \mathbf{C}^e\,\varepsilon^e = \mathbf{C}^e\mathbf{D}^e\mathbf{N}^e\,\mathbf{p}^e
+\end{aligned}
+$$
+
+Beim Stab sind $\mathbf{D}^e$ und $\mathbf{C}^e$ nur $1 \times 1$. Dieselbe Form gilt aber auch für die Scheibe
+(Vorlesung 8), dann mit echten Matrizen.
+
+Beim **linearen** Ansatz ist $\mathbf{D}^e\mathbf{N}^e$ konstant, die Spannung also **konstant** im Element. Die
+exakte Spannung $F/A(x)$ steigt im konischen Element aber an.
+
+```mathematica
+epse = D[Ne . {p1e, p2e}, Subscript[x, e]]
+sige = Subscript[Em, e] epse
+```
+:::
+
+::::
+
+## Der quadratische Ansatz
+
+:::: {.scrolly svg="../grafiken/stabelement/quadratisch.svg"}
+
+::: {.schritt zeige="element dof"}
+### Ein dritter Knoten
+
+Für einen quadratischen Ansatz brauchen wir drei Koeffizienten:
+
+$$
+u^e(x^e) = a_1 + a_2\,x^e + a_3\,x^{e\,2}
+$$
+
+Damit die Koeffizienten wieder Knotenverschiebungen werden, bekommt das Element einen **dritten Knoten in der
+Mitte**. Die Nummern 1 (rechts) und 2 (links) bleiben wie beim linearen Element, der neue Freiheitsgrad heißt
+$p_3^e$:
+
+$$
+\mathbf{p}^e = \begin{pmatrix} p_1^e \\ p_2^e \\ p_3^e \end{pmatrix}
+$$
+
+Der Mittelknoten ist ein Knoten wie jeder andere: Er bekommt einen eigenen Systemfreiheitsgrad.
+:::
+
+::: {.schritt zeige="element dof ansatz"}
+### Bedingungen an den Knoten
+
+Der Ansatz muss an den drei Knoten die Knotenverschiebungen treffen:
+
+$$
+\begin{aligned}
+u^e(0) &= a_1 = p_2^e \\
+u^e\!\left(\tfrac{L^e}{2}\right) &= a_1 + a_2\,\frac{L^e}{2} + a_3\,\frac{L^{e\,2}}{4} = p_3^e \\
+u^e(L^e) &= a_1 + a_2\,L^e + a_3\,L^{e\,2} = p_1^e
+\end{aligned}
+$$
+
+Drei lineare Gleichungen für $a_1$, $a_2$, $a_3$. Die Lösung:
+
+$$
+\begin{aligned}
+a_1 &= p_2^e \\
+a_2 &= -\frac{p_1^e + 3\,p_2^e - 4\,p_3^e}{L^e} \\
+a_3 &= \frac{2\,(p_1^e + p_2^e - 2\,p_3^e)}{L^{e\,2}}
+\end{aligned}
+$$
+
+```mathematica
+ue = a1 + a2 Subscript[x, e] +
+   a3 Subscript[x, e]^2;
+glg1 = p2e == ue /. Subscript[x, e] -> 0;
+glg2 = p3e == ue /.
+    Subscript[x, e] -> Subscript[L, e]/2;
+glg3 = p1e == ue /.
+    Subscript[x, e] -> Subscript[L, e];
+alsg = Solve[{glg1, glg2, glg3},
+    {a1, a2, a3}]
+```
+:::
+
+::: {.schritt zeige="element dof formfkt"}
+### Die Ansatzfunktionen
+
+Einsetzen und nach $p_1^e$, $p_2^e$, $p_3^e$ sortieren ergibt wieder $u^e = \mathbf{N}^e\mathbf{p}^e$, jetzt mit
+**drei** Ansatzfunktionen:
+
+$$
+\begin{aligned}
+N_1^e &= \frac{2\,x^{e\,2}}{L^{e\,2}} - \frac{x^e}{L^e} \\
+N_2^e &= 1 - \frac{3\,x^e}{L^e} + \frac{2\,x^{e\,2}}{L^{e\,2}} \\
+N_3^e &= \frac{4\,x^e}{L^e} - \frac{4\,x^{e\,2}}{L^{e\,2}}
+\end{aligned}
+$$
+
+$$
+\mathbf{N}^e = \begin{pmatrix} N_1^e & N_2^e & N_3^e \end{pmatrix}
+$$
+
+Wie beim linearen Element ist jede Funktion an „ihrem“ Knoten $1$ und an den beiden anderen $0$. Zusammen ergeben
+sie überall $1$: Verschieben sich alle Knoten gleich, verschiebt sich das ganze Element starr.
+
+```mathematica
+uq = Expand[ue /. alsg[[1]]];
+Nq = Coefficient[uq, {p1e, p2e, p3e}] //
+   Simplify
+Simplify[Total[Nq]]
+```
+:::
+
+::::
+
+## Die Elementsteifigkeitsmatrix des quadratischen Elements
+
+:::: {.scrolly svg="../grafiken/stabelement/quadratisch.svg"}
+
+::: {.schritt zeige="element dof formfkt"}
+### Konstanter Querschnitt
+
+Die Formel für $\mathbf{K}^e$ ist dieselbe wie beim linearen Element. Die Ableitungen der Ansatzfunktionen sind
+jetzt **linear** in $x^e$:
+
+$$
+\mathbf{N}^e{}' = \frac{1}{L^{e\,2}}\begin{pmatrix} 4x^e - L^e & 4x^e - 3L^e & 4L^e - 8x^e \end{pmatrix}
+$$
+
+Spaltenvektor mal Zeilenvektor ergibt eine $3 \times 3$-Matrix mit Einträgen bis $x^{e\,2}$. Integriert, mit
+$E^eA^e = \text{konst.}$:
+
+$$
+\mathbf{K}^e = \frac{E^e A^e}{3\,L^e}
+\begin{pmatrix} 7 & 1 & -8 \\ 1 & 7 & -8 \\ -8 & -8 & 16 \end{pmatrix}
+$$
+
+Symmetrisch, Zeilensummen null (starre Verschiebung kostet keine Energie), und der Mittelknoten ist am steifsten
+angebunden.
+
+```mathematica
+dNq = D[Nq, Subscript[x, e]];
+Kq = Integrate[Subscript[Em, e]
+     Subscript[A, e] Transpose[{dNq}] . {dNq},
+    {Subscript[x, e], 0, Subscript[L, e]}];
+Kq // MatrixForm
+```
+:::
+
+::: {.schritt zeige="element dof formfkt"}
+### Linearer Querschnitt
+
+Mit $A^e(x^e)$ von oben bleibt der Querschnitt im Integral, zusammen mit $x^{e\,2}$ aus den Ableitungen. Das Ergebnis
+lässt sich **nicht** mehr mit einer mittleren Fläche schreiben:
+
+$$
+\mathbf{K}^e = \frac{E^e}{6\,L^e}
+\begin{pmatrix} k_{11} & k_{12} & k_{13} \\ & k_{22} & k_{23} \\ \text{sym.} & & k_{33} \end{pmatrix}
+$$
+
+$$
+\begin{aligned}
+k_{11} &= 11A_1^e + 3A_2^e, & k_{12} &= A_1^e + A_2^e \\
+k_{22} &= 3A_1^e + 11A_2^e, & k_{13} &= -4\,(3A_1^e + A_2^e) \\
+k_{33} &= 16\,(A_1^e + A_2^e), & k_{23} &= -4\,(A_1^e + 3A_2^e)
+\end{aligned}
+$$
+
+Mit $A_1^e = A_2^e$ entsteht wieder die Matrix für konstanten Querschnitt.
+
+```mathematica
+KqAlin = Integrate[Subscript[Em, e] Ae
+     Transpose[{dNq}] . {dNq},
+    {Subscript[x, e], 0, Subscript[L, e]}];
+KqAlin // Factor // MatrixForm
+Simplify[KqAlin - Kq /.
+   {Subscript[A1, e] -> Subscript[A, e],
+    Subscript[A2, e] -> Subscript[A, e]}]
+```
+:::
+
+::::
+
+## Konischer Stab mit zwei quadratischen Elementen
+
+:::: {.scrolly svg="../grafiken/stabelement/konisch-quadratisch.svg"}
+
+::: {.schritt zeige="stab elemente" zoom="60 20 760 300"}
+### Vernetzung
+
+Derselbe Stab wie in Vorlesung 3:
+
+**Gegeben:** $E = 70\,000\,\text{MPa}$, $L = 1000\,\text{mm}$, $F = 5000\,\text{N}$, $A_0 = 100\,\text{mm}^2$,
+$A_1 = 20\,\text{mm}^2$
+
+Zwei quadratische Elemente mit $L^{(1)} = L^{(2)} = L/2$ haben **fünf Knoten**, also fünf Systemfreiheitsgrade,
+von links nach rechts nummeriert. Jedes Element bekommt seine beiden Endquerschnitte:
+
+$$
+\begin{aligned}
+A_2^{(1)} &= 100\,\text{mm}^2, & A_1^{(1)} &= 60\,\text{mm}^2 \\
+A_2^{(2)} &= 60\,\text{mm}^2, & A_1^{(2)} &= 20\,\text{mm}^2
+\end{aligned}
+$$
+
+::: {.links}
+```mathematica
+data = {Em -> 70000, L -> 1000, F -> 5000, A0 -> 100, A1 -> 20};
+Ax = A0 - (A0 - A1)/L x;
+nel = 2;
+datafe = {
+  Subscript[L, 1] -> L/2, Subscript[A2, 1] -> Ax /. x -> 0,
+  Subscript[A1, 1] -> Ax /. x -> L/2, Subscript[Em, 1] -> Em,
+  Subscript[L, 2] -> L/2, Subscript[A2, 2] -> Ax /. x -> L/2,
+  Subscript[A1, 2] -> Ax /. x -> L, Subscript[Em, 2] -> Em};
+psys = {p1, p2, p3, p4, p5};
+```
+:::
+:::
+
+::: {.schritt zeige="stab elemente einzeln verbindung"}
+### Inzidenzmatrizen
+
+Jedes Element hat drei Freiheitsgrade in der Reihenfolge $(p_1^e, p_2^e, p_3^e)$: rechts, links, Mitte.
+
+| Systemknoten | Elementfreiheitsgrade |
+|:-:|:--|
+| $p_1$ | $p_2^{(1)}$ |
+| $p_2$ | $p_3^{(1)}$ |
+| $p_3$ | $p_1^{(1)} = p_2^{(2)}$ |
+| $p_4$ | $p_3^{(2)}$ |
+| $p_5$ | $p_1^{(2)}$ |
+
+$$
+\begin{aligned}
+\boldsymbol{\Lambda}^{(1)} &= \begin{pmatrix} 0&0&1&0&0 \\ 1&0&0&0&0 \\ 0&1&0&0&0 \end{pmatrix} \\
+\boldsymbol{\Lambda}^{(2)} &= \begin{pmatrix} 0&0&0&0&1 \\ 0&0&1&0&0 \\ 0&0&0&1&0 \end{pmatrix}
+\end{aligned}
+$$
+
+::: {.links}
+```mathematica
+Subscript[Λ, 1] = {{0, 0, 1, 0, 0}, {1, 0, 0, 0, 0}, {0, 1, 0, 0, 0}};
+Subscript[Λ, 2] = {{0, 0, 0, 0, 1}, {0, 0, 1, 0, 0}, {0, 0, 0, 1, 0}};
+Table[Subscript[Λ, e] . psys, {e, nel}]
+```
+:::
+:::
+
+::: {.schritt zeige="stab elemente raster block1 block2 nullen"}
+### Zusammenbau
+
+Jedes Element liefert einen $3 \times 3$-Block. Element 1 belegt die Zeilen und Spalten 1 bis 3, Element 2 die
+Zeilen und Spalten 3 bis 5. Nur am gemeinsamen Knoten $p_3$ überlappen sie, dort wird **addiert**.
+
+Anders als beim linearen Element ist $\mathbf{K}_{sys}$ jetzt nicht mehr tridiagonal: Die Knoten eines Elements
+sind alle miteinander gekoppelt, die Bandbreite wächst.
+
+```mathematica
+Ksys = Sum[Transpose[
+       Subscript[Λ, e]] . KqAlin .
+      Subscript[Λ, e], {e, nel}] /.
+    datafe /. data;
+Ksys // MatrixForm
+```
+:::
+
+::: {.schritt zeige="stab elemente raster block1 block2 nullen vektoren"}
+### Lösung
+
+Lager $p_1 = 0$, Kraft $F$ am Knoten 5:
+$\mathbf{q}_{sys} = \begin{pmatrix} q_1 & 0 & 0 & 0 & F \end{pmatrix}^\mathsf{T}$. Fünf Gleichungen für $q_1$,
+$p_2$ … $p_5$:
+
+$$
+\begin{aligned}
+p_2 &= 0{,}1995\,\text{mm} \\
+p_3 &= 0{,}4559\,\text{mm} \\
+p_4 &= 0{,}8212\,\text{mm} \\
+p_5 &= 1{,}4300\,\text{mm} \\
+q_1 &= -5000\,\text{N}
+\end{aligned}
+$$
+
+Exakt: $0{,}1992$, $0{,}4561$, $0{,}8181$, $1{,}4370\,\text{mm}$.
+
+```mathematica
+qsys = {q1, 0, 0, 0, F};
+gl = Thread[Ksys . psys == qsys] /.
+    p1 -> 0 /. data;
+lsg = Solve[gl, {q1, p2, p3, p4, p5}] // N
+plsg = psys /. p1 -> 0 /. lsg[[1]]
+```
+:::
+
+::::
+
+## Ergebnis: quadratische Elemente
+
+:::: {.scrolly svg="../grafiken/stabelement/ergebnis-quadratisch.svg"}
+
+::: {.schritt zeige="achsen exakt alin"}
+### Verschiebung und Spannung
+
+Im Element ist die Verschiebung jetzt eine **Parabel**, die Spannung eine **Gerade**:
+
+$$
+\begin{aligned}
+u^e(x^e) &= \mathbf{N}^e\boldsymbol{\Lambda}^e\mathbf{p}_{sys} \\
+\sigma^e(x^e) &= E^e\,\mathbf{N}^e{}'\boldsymbol{\Lambda}^e\mathbf{p}_{sys}
+\end{aligned}
+$$
+
+Am Stabende: $u(L) = 1{,}4300\,\text{mm}$ ($-0{,}49\,\%$) und $\sigma(L) = 204{,}5\,\text{MPa}$ ($-18\,\%$). Zwischen
+den Elementen **springt** die Spannung: Die Verschiebung ist stetig, ihre Ableitung nicht.
+
+::: {.links}
+```mathematica
+dlsg = DSolve[{D[Em Ax D[u[x], x], x] == 0, u[0] == 0, (Em Ax D[u[x], x] /. x -> L) == F} /. data, u[x], x];
+uex = u[x] /. dlsg[[1]];
+sigex = Em D[uex, x] /. data;
+uqe = Table[Nq . Subscript[Λ, e] . plsg, {e, nel}] /. datafe /. data
+sigqe = Table[Subscript[Em, e] dNq . Subscript[Λ, e] . plsg, {e, nel}] /. datafe /. data
+ufem = Piecewise[{
+   {uqe[[1]] /. Subscript[x, 1] -> x, 0 <= x <= Subscript[L, 1]},
+   {uqe[[2]] /. Subscript[x, 2] -> x - Subscript[L, 1], Subscript[L, 1] <= x <= Subscript[L, 1] + Subscript[L, 2]}
+   }] /. datafe /. data;
+sigfem = Piecewise[{
+   {sigqe[[1]] /. Subscript[x, 1] -> x, 0 <= x <= Subscript[L, 1]},
+   {sigqe[[2]] /. Subscript[x, 2] -> x - Subscript[L, 1], Subscript[L, 1] < x <= Subscript[L, 1] + Subscript[L, 2]}
+   }] /. datafe /. data;
+Plot[Evaluate[{uex, ufem}], {x, 0, 1000}, PlotLegends -> {"exakt", "FEM"},
+  PlotTheme -> {"Detailed", "LargeLabels"}, FrameLabel -> {"x in mm", "u in mm"}]
+Plot[Evaluate[{sigex, sigfem}], {x, 0, 1000}, Exclusions -> None, PlotLegends -> {"exakt", "FEM"},
+  PlotTheme -> {"Detailed", "LargeLabels"}, FrameLabel -> {"x in mm", "σ in MPa"}]
+```
+:::
+:::
+
+::: {.schritt zeige="achsen exakt alin akonst" dimmen="alin"}
+### Und mit konstantem Querschnitt?
+
+Gibt man jedem quadratischen Element nur **einen** Querschnitt (den Wert in seiner Mitte), kommt
+$u(L) = 1{,}339\,\text{mm}$ heraus ($-6{,}8\,\%$), **genau wie mit zwei linearen Elementen**. Die Parabel ist zur
+Geraden geworden.
+
+Warum? Im Element mit konstantem $EA$ und ohne Last ist die Normalkraft konstant, die exakte Verschiebung also
+**linear**. Der quadratische Ansatz enthält die Gerade und findet sie, $a_3 = 0$. Der bessere Ansatz nützt nur, wenn
+auch das **Modell** (hier der Querschnitt) feiner beschrieben ist.
+
+::: {.links}
+```mathematica
+datafe2 = {Subscript[L, 1] -> L/2, Subscript[A, 1] -> Ax /. x -> L/4, Subscript[Em, 1] -> Em,
+   Subscript[L, 2] -> L/2, Subscript[A, 2] -> Ax /. x -> 3 L/4, Subscript[Em, 2] -> Em};
+Ksys2 = Sum[Transpose[Subscript[Λ, e]] . Kq . Subscript[Λ, e], {e, nel}] /. datafe2 /. data;
+lsg2 = Solve[Thread[Ksys2 . psys == qsys] /. p1 -> 0 /. data, {q1, p2, p3, p4, p5}] // N
+plsg2 = psys /. p1 -> 0 /. lsg2[[1]];
+Table[Nq . Subscript[Λ, e] . plsg2, {e, nel}] /. datafe2 /. data // Chop // Expand
+```
+:::
+:::
+
+::: {.schritt zeige="achsen exakt alin"}
+### Gleich viele Freiheitsgrade im Vergleich
+
+Fünf Systemfreiheitsgrade bekommt man mit zwei quadratischen oder mit vier linearen Elementen:
+
+| 5 Freiheitsgrade | $u(L)$ in mm | Fehler | $\sigma(L)$ in MPa | Fehler |
+|:--|:-:|:-:|:-:|:-:|
+| 4 lineare Elemente | 1,4059 | $-2{,}2\,\%$ | 166,7 | $-33\,\%$ |
+| 2 quadratische, $A$ linear | 1,4300 | $-0{,}49\,\%$ | 204,5 | $-18\,\%$ |
+| 2 quadratische, $A$ konstant | 1,3393 | $-6{,}8\,\%$ | 125,0 | $-50\,\%$ |
+| exakt | 1,4370 | | 250,0 | |
+
+Bei gleichem Rechenaufwand ist das quadratische Element deutlich genauer, wenn man es richtig füttert.
+
+::: {.aufgabe}
+**Ausprobieren:** Im Beispiel [Konischer Stab: lineare und quadratische Elemente](../beispiele/stab-quadratisch/index.html)
+wählen Sie Elementtyp, Anzahl und Querschnitt im Element. Wie viele lineare Elemente brauchen Sie, um mit zwei
+quadratischen gleichzuziehen? Wie sieht das Konvergenzdiagramm über der Zahl der Freiheitsgrade aus?
+:::
+:::
+
+::::
+
+## Lasten im Element
+
+:::: {.scrolly svg="../grafiken/stabelement/lasten.svg"}
+
+::: {.schritt zeige="system"}
+### Lasten zwischen den Knoten
+
+Bisher griffen alle Kräfte an Knoten an. Sie stehen direkt im Vektor der Knotenkräfte, den wir ab jetzt
+$\mathbf{q}^*_{sys}$ nennen. Was ist mit
+
+- einer **Einzelkraft zwischen zwei Knoten** und
+- einer **Linienlast**, etwa dem Eigengewicht $q(x) = \rho\,g\,A(x)$?
+
+Einen Knoten unter jede Last zu setzen, geht bei der Einzelkraft, bei der Linienlast nicht. Der Weg führt wieder
+über die **Energie**: die Arbeit der Last im Element.
+:::
+
+::: {.schritt zeige="einzel"}
+### Arbeit einer Einzelkraft im Element
+
+Die Kraft $F$ greift an der Stelle $x_F$ im Element an. Ihre Arbeit ist Kraft mal Verschiebung des Angriffspunktes,
+und die Verschiebung kennen wir aus dem Ansatz:
+
+$$
+\begin{aligned}
+\Pi_a^e &= -F\,u^e(x_F) = -F\,\mathbf{N}^e(x_F)\,\mathbf{p}^e \\
+&= -\mathbf{p}^{e\mathsf{T}}\,\underbrace{\mathbf{N}^{e\mathsf{T}}(x_F)\,F}_{\mathbf{q}^e}
+\end{aligned}
+$$
+
+Das hat dieselbe Form wie die Arbeit der Knotenkräfte, $-\mathbf{p}^{e\mathsf{T}}\mathbf{q}^e$. Der
+**Elementlastvektor** $\mathbf{q}^e$ verteilt die Kraft auf die Knoten.
+:::
+
+::: {.schritt zeige="einzel einzel_knoten"}
+### Die Ersatzlasten an den Knoten
+
+Für das lineare Element und $x_F = \tfrac23 L^e$:
+
+$$
+\mathbf{q}^e = \mathbf{N}^{e\mathsf{T}}\!\left(\tfrac23 L^e\right) F
+= \begin{pmatrix} \tfrac23 \\[1mm] \tfrac13 \end{pmatrix} F
+$$
+
+Der rechte Knoten bekommt $\tfrac23 F$, der linke $\tfrac13 F$, wie beim **Hebelgesetz**: Die Ansatzfunktionen sind
+die Hebelarme. Die Summe ist wieder $F$.
+
+```mathematica
+qeF = (Ne /. Subscript[x, e] -> 2/3 Subscript[L, e]) F
+```
+
+::: {.vertiefung titel="Ausführlicher: Einzelkraft im quadratischen Element"}
+Beim quadratischen Element liefert dieselbe Formel
+$\mathbf{N}^{e\mathsf{T}}\!\left(\tfrac23 L^e\right) F = \left(\tfrac29,\ -\tfrac19,\ \tfrac89\right)^\mathsf{T} F$.
+Der linke Knoten bekommt eine **negative** Ersatzkraft. Das ist kein Fehler: Es sind keine echten Kräfte, sondern
+die Kräfte, die im Ansatz dieselbe Arbeit leisten wie $F$. Die Summe ist wieder $F$.
+:::
+:::
+
+::: {.schritt zeige="linie"}
+### Arbeit der Linienlast
+
+Die Linienlast $q(x^e)$ greift überall an. Wie in Vorlesung 2 trägt jedes Stück $\mathrm{d}x^e$ die Kraft
+$q\,\mathrm{d}x^e$ über den Weg $u^e(x^e)$:
+
+$$
+\begin{aligned}
+\Pi_a^e &= -\int_0^{L^e} q(x^e)\,u^e(x^e)\,\mathrm{d}x^e \\
+&= -\mathbf{p}^{e\mathsf{T}} \underbrace{\int_0^{L^e} \mathbf{N}^{e\mathsf{T}} q(x^e)\,\mathrm{d}x^e}_{\mathbf{q}^e}
+\end{aligned}
+$$
+
+Die Linienlast ist eine Summe vieler kleiner Einzelkräfte, das Integral die Summe ihrer Ersatzlasten.
+:::
+
+::: {.schritt zeige="linie linie_knoten"}
+### Konstante Linienlast, lineares Element
+
+Mit $q = q_0$:
+
+$$
+\mathbf{q}^e = q_0\int_0^{L^e}\begin{pmatrix} \dfrac{x^e}{L^e} \\[2mm] 1 - \dfrac{x^e}{L^e} \end{pmatrix}\mathrm{d}x^e
+= \frac{q_0 L^e}{2}\begin{pmatrix} 1 \\ 1 \end{pmatrix}
+$$
+
+Jeder Knoten bekommt die Hälfte der Gesamtlast $q_0L^e$, wie man es auch ohne Rechnung erwartet hätte.
+
+```mathematica
+qe = Integrate[Ne q0,
+   {Subscript[x, e], 0, Subscript[L, e]}]
+```
+
+::: {.vertiefung titel="Ausführlicher: linear veränderliche Linienlast"}
+Ändert sich die Last linear von $q_{x2}^e$ (links) nach $q_{x1}^e$ (rechts), etwa beim Eigengewicht eines
+konischen Stabes, ergibt dasselbe Integral
+
+$$
+\mathbf{q}^e = \frac{L^e}{6}\begin{pmatrix} 2q_{x1}^e + q_{x2}^e \\ q_{x1}^e + 2q_{x2}^e \end{pmatrix}
+$$
+
+Der Knoten auf der schwereren Seite bekommt mehr.
+
+```mathematica
+qx = Subscript[qx2, e] + (Subscript[qx1, e] -
+     Subscript[qx2, e]) Subscript[x, e]/
+    Subscript[L, e];
+qelin = Integrate[Ne qx,
+    {Subscript[x, e], 0, Subscript[L, e]}] //
+   Factor
+```
+:::
+:::
+
+::: {.schritt zeige="linie quad"}
+### Konstante Linienlast, quadratisches Element
+
+Beim quadratischen Element dasselbe Integral mit den drei Ansatzfunktionen:
+
+$$
+\mathbf{q}^e = q_0\int_0^{L^e} \mathbf{N}^{e\mathsf{T}}\,\mathrm{d}x^e
+= \frac{q_0 L^e}{6}\begin{pmatrix} 1 \\ 1 \\ 4 \end{pmatrix}
+$$
+
+Der Mittelknoten bekommt **zwei Drittel** der Last, die Endknoten je ein Sechstel. Die Lasten werden also nicht
+einfach gleichmäßig verteilt, sondern nach den Ansatzfunktionen.
+
+```mathematica
+qeq = Integrate[Nq q0,
+   {Subscript[x, e], 0, Subscript[L, e]}]
+```
+:::
+
+::: {.schritt zeige="system"}
+### Die Elementlasten im System
+
+Die äußere Energie des Systems ist die Arbeit der Knotenkräfte plus die Arbeit in allen Elementen. Mit
+$\mathbf{p}^e = \boldsymbol{\Lambda}^e\mathbf{p}_{sys}$:
+
+$$
+\begin{aligned}
+\Pi_a &= -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} - \sum_e \mathbf{p}^{e\mathsf{T}}\mathbf{q}^e \\
+&= -\mathbf{p}_{sys}^\mathsf{T}\Big(\mathbf{q}^*_{sys}
++ \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e\Big) \\
+&= -\mathbf{p}_{sys}^\mathsf{T}\,\mathbf{q}_{sys}
+\end{aligned}
+$$
+
+Die Elementlasten werden **genau wie die Elementsteifigkeiten** über die Inzidenzmatrizen zusammengebaut:
+
+$$
+\mathbf{q}_{sys} = \mathbf{q}^*_{sys} + \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e
+$$
+
+Danach geht alles weiter wie bisher: $\mathbf{K}_{sys}\,\mathbf{p}_{sys} = \mathbf{q}_{sys}$.
+:::
+
+::::
+
+## Eigengewicht mit FEM
+
+:::: {.scrolly svg="../grafiken/stabelement/eigengewicht.svg"}
+
+::: {.schritt zeige="system achsen"}
+### Der hängende Stab
+
+Der Stab aus Vorlesung 2: konstantes $EA$, oben eingespannt, Eigengewicht als Linienlast $q_0 = \rho\,g\,A$. Die
+exakte Lösung kennen wir:
+
+$$
+\begin{aligned}
+u(x) &= \frac{q_0}{2EA}\,(2L - x)\,x \\
+N(x) &= q_0\,(L - x)
+\end{aligned}
+$$
+
+Die Diagramme zeigen beide dimensionslos. Mit Ritz brauchten wir dafür einen Ansatz für den ganzen Stab, jetzt
+rechnen wir mit Elementen.
+:::
+
+::: {.schritt zeige="system modell achsen"}
+### Zwei lineare Elemente
+
+Zwei Elemente der Länge $L/2$, drei Knoten, $x$ und die Freiheitsgrade zeigen nach unten. Beide Elemente sind
+gleich, mit $\frac{E A}{L/2} = \frac{2EA}{L}$:
+
+$$
+\mathbf{K}_{sys} = \frac{2EA}{L}
+\begin{pmatrix} 1 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 1 \end{pmatrix}
+$$
+
+Diesmal rechnen wir **ohne Zahlen**, nur mit Symbolen.
+
+```mathematica
+nel = 2;
+datafe = {Subscript[L, 1] -> L/2,
+   Subscript[A, 1] -> A, Subscript[Em, 1] -> Em,
+   Subscript[L, 2] -> L/2,
+   Subscript[A, 2] -> A, Subscript[Em, 2] -> Em};
+Ke = Integrate[Subscript[Em, e]
+     Subscript[A, e] Transpose[{dNe}] . {dNe},
+    {Subscript[x, e], 0, Subscript[L, e]}];
+psys = {p1, p2, p3};
+Subscript[Λ, 1] = {{0, 1, 0}, {1, 0, 0}};
+Subscript[Λ, 2] = {{0, 0, 1}, {0, 1, 0}};
+Ksys = Sum[Transpose[Subscript[Λ, e]] .
+      Ke . Subscript[Λ, e], {e, nel}] /.
+    datafe;
+Ksys // MatrixForm
+```
+:::
+
+::: {.schritt zeige="system modell knotenlasten achsen"}
+### Die Lasten zusammenbauen
+
+Jedes Element trägt $\mathbf{q}^e = \frac{q_0 L^e}{2}(1, 1)^\mathsf{T}$ mit $L^e = L/2$. Am Lager wirkt die
+unbekannte Lagerkraft, sonst gibt es keine Knotenkräfte:
+
+$$
+\begin{aligned}
+\mathbf{q}_{sys} &= \begin{pmatrix} q_1 \\ 0 \\ 0 \end{pmatrix}
++ \frac{q_0L}{4}\begin{pmatrix} 1 \\ 1 \\ 0 \end{pmatrix}
++ \frac{q_0L}{4}\begin{pmatrix} 0 \\ 1 \\ 1 \end{pmatrix} \\
+&= \begin{pmatrix} q_1 + \tfrac{q_0L}{4} \\[1mm] \tfrac{q_0L}{2} \\[1mm] \tfrac{q_0L}{4} \end{pmatrix}
+\end{aligned}
+$$
+
+Am inneren Knoten treffen sich zwei Elemente, dort addieren sich ihre Anteile.
+
+```mathematica
+qsys = {q1, 0, 0} + Sum[Transpose[
+       Subscript[Λ, e]] . qe, {e, nel}] /.
+    datafe
+```
+:::
+
+::: {.schritt zeige="system modell knotenlasten achsen fem"}
+### Lösung: die Knoten sind exakt
+
+$$
+\begin{aligned}
+p_2 &= \frac{3\,q_0 L^2}{8\,EA}, \qquad p_3 = \frac{q_0 L^2}{2\,EA} \\
+q_1 &= -q_0 L
+\end{aligned}
+$$
+
+Das sind **genau die exakten Werte** $u(L/2)$ und $u(L)$, die Lagerkraft trägt das ganze Gewicht. Dazwischen ist die
+Verschiebung linear, die Normalkraft je Element konstant: $\tfrac34 q_0L$ und $\tfrac14 q_0L$. Das ist der exakte
+Wert in der **Elementmitte**.
+
+Zum Vergleich Ritz mit $\tilde u = a_1 x$ (Vorlesung 2): Das ist ein einziges lineares Element, $N$ überall
+$\tfrac12 q_0L$.
+
+```mathematica
+lsg = Solve[Thread[Ksys . psys == qsys] /.
+     p1 -> 0, {q1, p2, p3}]
+plsg = psys /. p1 -> 0 /. lsg[[1]];
+Table[Subscript[Em, e] Subscript[A, e]
+     dNe . Subscript[Λ, e] . plsg,
+    {e, nel}] /. datafe
+```
+
+::: {.vertiefung titel="Ausführlicher: warum sind die Knotenwerte exakt?"}
+Beim Normalkraftstab mit konstantem $EA$ im Element und Elementlasten aus der Energie gilt allgemein: Die
+Knotenverschiebungen sind exakt, egal wie wenige Elemente man nimmt. Ungenau ist nur der Verlauf **zwischen** den
+Knoten. Für Balken und Scheiben gilt das nicht mehr.
+:::
+:::
+
+::: {.schritt zeige="system modell achsen fem quad" dimmen="fem"}
+### Ein quadratisches Element
+
+Die exakte Verschiebung ist eine Parabel. Ein **einziges** quadratisches Element enthält sie und ist deshalb exakt,
+auch die Normalkraft. Das entspricht Ritz mit $\tilde u = a_1 x + a_2 x^2$ in Vorlesung 2: Ein Element über den
+ganzen Stab **ist** der Ritz-Ansatz.
+
+Das Element reicht über den ganzen Stab: $p_2^e$ an der Decke ist $p_1$, der Mittelknoten $p_3^e$ ist $p_2$, das
+untere Ende $p_1^e$ ist $p_3$.
+
+```mathematica
+Lam = {{0, 0, 1}, {1, 0, 0}, {0, 1, 0}};
+data1 = {Subscript[L, e] -> L,
+   Subscript[A, e] -> A, Subscript[Em, e] -> Em};
+Ksys1 = Transpose[Lam] . Kq . Lam /. data1;
+qsys1 = {q1, 0, 0} + Transpose[Lam] . qeq /.
+    data1;
+Solve[Thread[Ksys1 . psys == qsys1] /.
+   p1 -> 0, {q1, p2, p3}]
+```
+:::
+
+::: {.schritt zeige="system achsen fem quad"}
+### Der hängende konische Stab
+
+Spannender wird es beim **konischen** Stab aus der Übung `02-konisch-haengend-ritz`: Querschnitt $A(x)$ linear,
+Eigengewicht $q(x) = \rho\,g\,A(x)$ linear, dazu eine Kraft $F$ am Ende. Jetzt brauchen wir alles aus dieser
+Vorlesung: $\mathbf{K}^e$ mit linearem $A$ und $\mathbf{q}^e$ mit linearer Last.
+
+| $u(L)$, exakt $0{,}05981\,\text{mm}$ | 1 Element | 2 Elemente | 4 Elemente |
+|:--|:-:|:-:|:-:|
+| linear | $-9{,}8\,\%$ | $-4{,}3\,\%$ | $-1{,}4\,\%$ |
+| quadratisch | $-2{,}1\,\%$ | $-0{,}38\,\%$ | |
+
+Ein Element ist wieder Ritz: $0{,}05394$ und $0{,}05854\,\text{mm}$ wie in Vorlesung 2. Die Knoten sind hier nicht
+mehr exakt, weil $EA$ im Element nicht konstant ist.
+
+::: {.aufgabe}
+**Ausprobieren:** Im Beispiel [Hängender Stab unter Eigengewicht](../beispiele/stab-eigengewicht/index.html)
+wählen Sie Elementtyp, Elementanzahl, Verjüngung und Zusatzkraft. Wann sind die Knoten exakt? Wie sieht die
+Normalkraft mit linearen und mit quadratischen Elementen aus?
+:::
+:::
+
+::::
+
+## Zusammenfassung
+
+:::: {.scrolly svg="../grafiken/stabelement/zusammenfassung.svg"}
+
+::: {.schritt zeige="linear"}
+### Lineares Element
+
+- Zwei Knoten, $\mathbf{p}^e = (p_1^e, p_2^e)^\mathsf{T}$, Verschiebung linear, Spannung konstant im Element.
+- Bei linear veränderlichem Querschnitt zählt nur die **mittlere Fläche** $A_m^e = \frac12(A_1^e + A_2^e)$, gleich der
+  Fläche in der Elementmitte.
+- Dehnung und Spannung allgemein: $\varepsilon^e = \mathbf{D}^e\mathbf{N}^e\mathbf{p}^e$,
+  $\sigma^e = \mathbf{C}^e\mathbf{D}^e\mathbf{N}^e\mathbf{p}^e$.
+:::
+
+::: {.schritt zeige="linear quadratisch"}
+### Quadratisches Element
+
+- Drei Knoten, der dritte in der Mitte: $\mathbf{p}^e = (p_1^e, p_2^e, p_3^e)^\mathsf{T}$.
+- Verschiebung quadratisch, Spannung linear im Element.
+- $\mathbf{K}^e$ ist $3 \times 3$; mit linearem Querschnitt gibt es eine eigene Matrix, ein Mittelwert reicht nicht.
+- Ein höherer Ansatz hilft nur, wenn das Modell (Querschnitt, Lasten) im Element genau genug beschrieben ist.
+:::
+
+::: {.schritt zeige="linear quadratisch lasten"}
+### Lasten im Element
+
+Kräfte und Linienlasten im Element werden über ihre Arbeit auf die Knoten verteilt:
+
+$$
+\mathbf{q}^e = \int_{L^e} \mathbf{N}^{e\mathsf{T}} q\,\mathrm{d}x^e + \mathbf{N}^{e\mathsf{T}}(x_F)\,F
+$$
+
+und wie die Steifigkeiten zusammengebaut:
+$\mathbf{q}_{sys} = \mathbf{q}^*_{sys} + \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e$.
+
+Im Ablauf der FEM kommt also beim Elementtyp (1a) der Elementlastvektor $\mathbf{q}^e$ dazu und beim Zusammenbau (4)
+der Systemlastvektor $\mathbf{q}_{sys}$.
+:::
+
+::::
+
+## Übungen mit Mathematica
+
+::: {.aufgabe}
+**Konischer Stab mit quadratischen Elementen.** Rechnen Sie den konischen Zugstab mit **zwei quadratischen**
+Elementen und linear veränderlichem Querschnitt im Element. Vergleichen Sie Verschiebung und Spannung mit der exakten
+Lösung, mit zwei quadratischen Elementen mit konstantem Querschnitt und mit vier linearen Elementen.
+
+[Aufgabe herunterladen (Mathematica)](../mathematica/04-stab-konisch-quadratisch-task.nb){download="04-stab-konisch-quadratisch-task.nb"}
+:::
+
+::: {.aufgabe}
+**Konischer Stab hängend mit FEM.** Der hängende konische Stab aus Vorlesung 2 (Eigengewicht und Einzelkraft) jetzt
+mit FEM: zwei lineare und zwei quadratische Elemente mit linearem Querschnitt und linearer Linienlast. Vergleichen
+Sie mit der exakten Lösung und mit Ritz.
+
+[Aufgabe herunterladen (Mathematica)](../mathematica/04-konisch-haengend-fem-task.nb){download="04-konisch-haengend-fem-task.nb"}
+:::

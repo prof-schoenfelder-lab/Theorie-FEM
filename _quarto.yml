@@ -37,6 +37,8 @@ website:
             text: "2 · Verfahren nach Rayleigh-Ritz"
           - href: vorlesung/03-stab.qmd
             text: "3 · Normalkraftstab: von Ritz zur FEM"
+          - href: vorlesung/04-stabelement.qmd
+            text: "4 · Stabelement: quadratischer Ansatz und Eigengewicht"
       - text: Beispiele
         menu:
           - href: beispiele/federsystem/index.html
@@ -47,6 +49,10 @@ website:
             text: "Konischer Stab: Ritzsches Verfahren"
           - href: beispiele/stab-konvergenz/index.html
             text: "Konischer Stab: Elementanzahl und Konvergenz"
+          - href: beispiele/stab-quadratisch/index.html
+            text: "Konischer Stab: lineare und quadratische Elemente"
+          - href: beispiele/stab-eigengewicht/index.html
+            text: "Hängender Stab unter Eigengewicht"
       - href: spickzettel.qmd
         text: Spickzettel
     right:
