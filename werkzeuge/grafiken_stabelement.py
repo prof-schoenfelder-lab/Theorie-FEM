@@ -637,7 +637,76 @@ def element_quadratisch_hinweis():
     return abb.speichern(ZIEL / "element-quadratisch-hinweis.svg")
 
 
+def aufgabe_konisch_quadratisch_fe():
+    """FE-Modell zur Übung 04-stab-konisch-quadratisch: zwei quadratische Elemente, fünf Freiheitsgrade."""
+    abb = Abbildung(820, 320, "Konischer Stab: quadratische Elemente und Freiheitsgrade")
+    x0, lp, y, s = 120, 540, 130, 0.45
+    x1 = x0 + lp
+    X = lambda xm: x0 + xm / L * lp
+    e = abb.ebene("modell", "Modell")
+    e.append(_konus(x0, x1, y, s, A0, A1))
+    e.append(wandgelenk(x0, y, 60))
+    e.append(loslager(x1, y, 12))
+    e.append(linie(X(500), y - s * A(500) - 8, X(500), y + s * A(500) + 8, FE, 1.6))   # Elementgrenze
+    for i in range(2):
+        e.append(nummer(X(250 + 500 * i), y + s * A0 + 20, i + 1, r=10))
+        e.append(mass(X(500 * i), y + s * A0, X(500 * (i + 1)), y + s * A0, f"L^{{({i + 1})}}", abstand=-58))
+    for i in range(5):
+        e.append(kreis(X(i * 250), y, 4.6))
+    e.append(text(x0, y - s * A0 - 20, "p_1 = [0]", GR, 20))
+    for i in range(1, 5):
+        e.append(_dof(X(i * 250), y, f"p_{i + 1}", s * A(i * 250 + 60) if i < 4 else s * A1 + 4, laenge=40))
+    e.append(_kraft(x1 + 56, x1 + 136, y, "F", s * A1))
+    return abb.speichern(ZIEL / "aufgabe-konisch-quadratisch-fe.svg")
+
+
+def aufgabe_haengend_fe():
+    """FE-Modelle zur Übung 04-konisch-haengend-fem: zwei lineare bzw. zwei quadratische Elemente,
+    Knoten von oben nach unten."""
+    abb = Abbildung(760, 600, "Hängender konischer Stab: Elemente und Freiheitsgrade")
+    y0, y1, hs = 100, 500, 0.5
+    Y = lambda xm: y0 + xm / L * (y1 - y0)
+
+    def modell(e, xs, nk, titel, mass_links):
+        e.append(text(xs, 30, titel, "#000000", 18))
+        e.append(polylinie([(xs - hs * A0, y0), (xs + hs * A0, y0), (xs + hs * A1, y1), (xs - hs * A1, y1)],
+                           "#000000", 1.25, FARBE["bauteil"], schliessen=True))
+        e.append(linie(xs, y0, xs, y1, GRAU, 0.8, "8 3 2 3"))
+        e.append(linie(xs - hs * A0 - 20, y0, xs + hs * A0 + 20, y0, "#000000", 2.0))      # Decke
+        for i in range(9):
+            xx = xs - hs * A0 - 16 + i * (2 * hs * A0 + 32) / 8
+            e.append(linie(xx, y0, xx + 8, y0 - 8, "#000000", 0.8))
+        ym = Y(L / 2)
+        e.append(linie(xs - hs * A(L / 2) - 8, ym, xs + hs * A(L / 2) + 8, ym, FE, 1.6))   # Elementgrenze
+        for i in range(2):
+            e.append(nummer(xs + hs * A0 + 48, Y(L / 4 + i * L / 2), i + 1, r=10))
+        if mass_links:
+            xm = xs - hs * A0 - 40
+            for i in range(2):
+                e.append(mass(xm, Y(i * L / 2), xm, Y((i + 1) * L / 2), f"L^{{({i + 1})}}", abstand=0,
+                              hilfslinien=False))
+            for yy in (y0, ym, y1):
+                e.append(linie(xm - 8, yy, xs - hs * A(L * (yy - y0) / (y1 - y0)) - 6, yy, GR, 0.9))
+        e.append(text(xs + hs * A0 + 12, y0 + 24, "p_1 = [0]", GR, 18, anker="start"))
+        for k in range(1, nk):
+            yy = Y(k * L / (nk - 1))
+            e.append(kreis(xs, yy, 4.4))
+            e.append(freiheitsgrad(xs, yy, f"p_{k + 1}", winkel=-90, laenge=40, label_seite=-1,
+                                   label_abstand=hs * A(k * L / (nk - 1)) + 10))
+        e.append(kreis(xs, y0, 4.4))
+        e.append(kraft(xs, y1 + 44, -90, "F", laenge=50, ziehend=True, label_seite=1))
+
+    e = abb.ebene("modell", "Modelle")
+    modell(e, 220, 3, "a) zwei lineare Elemente", True)
+    modell(e, 560, 5, "b) zwei quadratische Elemente", False)
+    xk = 560 - hs * A0 - 30                                # x nach unten, links vom Stab
+    e.append(pfeil(xk, y0, xk, y0 + 56, KO, 1.25, (9, 6)))
+    e.append(text(xk - 8, y0 + 46, "x", KO, 21, anker="end"))
+    return abb.speichern(ZIEL / "aufgabe-haengend-fe.svg")
+
+
 if __name__ == "__main__":
     for fn in (einstieg, element_linear, quadratisch, konisch_quadratisch, ergebnis_quadratisch, lasten,
-               eigengewicht, zusammenfassung, element_quadratisch_hinweis):
+               eigengewicht, zusammenfassung, element_quadratisch_hinweis, aufgabe_konisch_quadratisch_fe,
+               aufgabe_haengend_fe):
         print(fn())
