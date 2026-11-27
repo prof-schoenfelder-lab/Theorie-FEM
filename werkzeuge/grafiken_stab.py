@@ -756,7 +756,58 @@ def aufgabe_stabsystem_fe():
     return abb.speichern(ZIEL / "aufgabe-stabsystem-fe.svg")
 
 
+def aufgabe_konisch_fe():
+    """FE-Modell zur Übung 03-stab-konisch-fem: zwei Elemente, drei Freiheitsgrade."""
+    abb = Abbildung(820, 320, "Konischer Stab: Elemente und Freiheitsgrade")
+    x0, lp, y = 120, 540, 130
+    x1 = x0 + lp
+    s = 0.45
+    xs = [x0, x0 + lp / 2, x1]
+    e = abb.ebene("modell", "Modell")
+    e.append(polylinie([(x0, y - s * A0), (x1, y - s * A1), (x1, y + s * A1), (x0, y + s * A0)],
+                       "#000000", 1.25, FARBE["bauteil"], schliessen=True))
+    e.append(linie(x0, y, x1, y, GRAU, 0.8, "8 3 2 3"))
+    e.append(wandgelenk(x0, y, 60))
+    e.append(loslager(x1, y, 12))
+    for i in range(2):
+        h = s * A((i + 0.5) * L / 2)
+        e.append(f'<rect x="{f(xs[i])}" y="{f(y - h)}" width="{f(lp / 2)}" height="{f(2 * h)}" fill="none" '
+                 f'stroke="{FE}" stroke-width="1.4" stroke-dasharray="6 4"/>')
+        e.append(nummer((xs[i] + xs[i + 1]) / 2, y + s * A0 + 20, i + 1, r=10))
+        e.append(mass(xs[i], y + s * A0, xs[i + 1], y + s * A0, f"L^{{({i + 1})}}", abstand=-58))
+    for xk in xs:
+        e.append(kreis(xk, y, 4.6))
+    e.append(text(x0, y - s * A0 - 20, "p_1 = [0]", GR, 20))
+    e.append(_dof(xs[1], y, "p_2", s * A(L * 0.75), laenge=46))
+    e.append(_dof(xs[2], y, "p_3", s * A1 + 4, laenge=46))
+    e.append(_kraft(x1 + 56, x1 + 136, y, "F", s * A1))
+    return abb.speichern(ZIEL / "aufgabe-konisch-fe.svg")
+
+
+def aufgabe_welle_fe():
+    """FE-Modell zur Übung 03-welle-fem: ein Element je Abschnitt, vier Freiheitsgrade."""
+    abb = Abbildung(820, 320, "Abgesetzte Welle: Elemente und Freiheitsgrade")
+    s, sd = 0.9, 3.0
+    x0, y = 70, 130
+    xa = [x0, x0 + 240 * s, x0 + 400 * s, x0 + 640 * s]
+    h = [d / 2 * sd for d in WD]
+    e = abb.ebene("modell", "Modell")
+    e.append(einspannung(xa[0], y, 80))
+    for i in range(3):
+        e.append(_stab(xa[i], xa[i + 1], y, h[i]))
+        e.append(nummer((xa[i] + xa[i + 1]) / 2, y + h[1] + 20, i + 1, r=10))
+        e.append(mass(xa[i], y + h[1], xa[i + 1], y + h[1], f"L^{{({i + 1})}}", abstand=-58))
+    for xk in xa:
+        e.append(kreis(xk, y, 4.6))
+    e.append(text(xa[0] + 4, y - h[1] - 22, "p_1 = [0]", GR, 20, anker="start"))
+    for i in (1, 2, 3):
+        e.append(_dof(xa[i], y, f"p_{i + 1}", h[1] if i < 3 else h[2] + 4, laenge=46))
+    e.append(_kraft(xa[3] + 136, xa[3] + 56, y, "F", h[2]))
+    return abb.speichern(ZIEL / "aufgabe-welle-fe.svg")
+
+
 if __name__ == "__main__":
     for fn in (welle_ritz, matrizen, system, element, ergebnis, zusammenbau, zusammenfassung,
-               aufgabe_konisch, element_hinweis, aufgabe_stabsystem, aufgabe_stabsystem_fe):
+               aufgabe_konisch, element_hinweis, aufgabe_stabsystem, aufgabe_stabsystem_fe,
+               aufgabe_konisch_fe, aufgabe_welle_fe):
         print(fn())
