@@ -11,8 +11,9 @@ Ansatz quadratisch und die Spannung linear. Die Herleitung läuft genau wie beim
 #kasten(farbe: blau)[
   #grid(columns: (0.8fr, 1.6fr), align: center + horizon,
     $ u^e = vN^e vp^e, quad vp^e = mat(p_1^e, p_2^e, p_3^e)^#T $,
-    $ mK^e = integral_0^(L^e) vN^(e prime #T) E^e A^e vN^(e prime) dif x^e
-      = (E^e A^e) / (3 L^e) mat(7, 1, -8; 1, 7, -8; -8, -8, 16) $)
+    [$ mK^e = integral_0^(L^e) vN^(e prime #T) E^e A^e vN^(e prime) dif x^e
+      = (E^e A^e) / (3 L^e) mat(7, 1, -8; 1, 7, -8; -8, -8, 16) $
+     #text(size: 9pt)[gilt nur für $E^e A^e$ konstant im Element; $A^e$ linear: Schritt 6]])
 ]
 
 #schritt(1, [Element mit drei Knoten], verhaeltnis: (1.1fr, 1fr),

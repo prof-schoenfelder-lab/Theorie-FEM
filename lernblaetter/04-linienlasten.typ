@@ -9,25 +9,26 @@
 werden über die Arbeit auf die Knoten des Elements verteilt und dann wie die Steifigkeiten ins System gebracht.
 
 #kasten(farbe: blau)[
-  #grid(columns: (1.3fr, 1fr), align: center + horizon,
+  #grid(columns: (1fr, 1fr), row-gutter: 3mm, align: center + horizon,
+    grid.cell(colspan: 2, $ Pi_a^e = - integral_0^(L^e) u^e (x^e) q_x (x^e) dif x^e - u^e (x_F) F
+      = - vp^(e #T) vq^e $),
     $ vq^e = integral_0^(L^e) vN^(e #T) q_x (x^e) dif x^e + vN^(e #T) (x_F) F $,
     $ qs = vq^*_sys + sum_e Lam^(e #T) vq^e $)
 ]
 
 #schritt(1, [Lasten am Knoten und im Element], verhaeltnis: (1.3fr, 1fr),
-  bild("bilder/v4-lasten-system.svg", breite: 100%),
+  bild("bilder/v4-lasten-system.svg", breite: 86%),
   [
     Kräfte an Knoten gehen direkt in $vq^*_sys$. Eine Kraft oder Linienlast *im* Element hat keinen
     Freiheitsgrad, an dem sie angreift. Gesucht: Knotenkräfte $vq^e$, die *dieselbe Arbeit* leisten.
   ])
 
 #schritt(2, [Arbeit der Last im Element], verhaeltnis: (0.8fr, 1.4fr),
-  bild("bilder/v4-linie-knoten.svg", breite: 72%),
+  bild("bilder/v4-linie-knoten.svg", breite: 62%),
   [
     Linienlast $q_x$ auf dem Weg $u^e = vN^e vp^e$; $vp^e$ hängt nicht von $x^e$ ab:
     $ Pi_a^e = - integral_0^(L^e) u^e q_x dif x^e
       = - vp^(e #T) underbrace(integral_0^(L^e) vN^(e #T) q_x dif x^e, vq^e) $
-    Einzelkraft bei $x_F$: $Pi_a^e = - u^e (x_F) F = - vp^(e #T) vN^(e #T) (x_F) F$.
   ])
 
 #schritt(3, [Elementlastvektoren], verhaeltnis: (1.5fr, 0.62fr),
@@ -44,22 +45,23 @@ werden über die Arbeit auf die Knoten des Elements verteilt und dann wie die St
     gibt dort den größeren Anteil (Hebelgesetz). Beim quadratischen Element bekommt der Mittelknoten am meisten.
   ])
 
-#schritt(4, [Übergang ins System: dieselbe Inzidenzmatrix],
+#schritt(4, [Übergang ins System: dieselbe Inzidenzmatrix], verhaeltnis: (1.3fr, 1fr),
   [
-    Die Arbeiten aller Elemente und der Knotenlasten addieren sich. Mit $vp^e = Lam^e ps$, also
-    $vp^(e #T) = ps^#T Lam^(e #T)$:
-    $ Pi_a &= - ps^#T vq^*_sys - sum_e vp^(e #T) vq^e \
+    Zur Arbeit der Knotenlasten kommt die Arbeit jedes Elements; mit $vp^(e #T) = ps^#T Lam^(e #T)$
+    (aus $vp^e = Lam^e ps$):
+    $ Pi_a &= - ps^#T vq^*_sys + sum_e Pi_a^e = - ps^#T vq^*_sys - sum_e vp^(e #T) vq^e \
+      &= - ps^#T vq^*_sys - sum_e ps^#T Lam^(e #T) vq^e \
       &= - ps^#T underbrace((vq^*_sys + sum_e Lam^(e #T) vq^e), qs) $
   ],
   [
-    $Lam^(e #T) vq^e$ schreibt die Einträge von $vq^e$ an die Stellen der Systemknoten des Elements, wie
-    $Lam^(e #T) mK^e Lam^e$ bei der Steifigkeit. An gemeinsamen Knoten werden die Anteile *addiert*.
-    Mit $Pi_i = 1\/2 dot ps^#T Ks ps$ folgt wie bisher
+    $ps^#T$ steht in jedem Summanden vorn und wird ausgeklammert. $Lam^(e #T) vq^e$ schreibt die Einträge von
+    $vq^e$ an die Stellen der Systemknoten des Elements, wie $Lam^(e #T) mK^e Lam^e$ bei der Steifigkeit. An
+    gemeinsamen Knoten werden die Anteile *addiert*. Mit $Pi_i = 1\/2 dot ps^#T Ks ps$ folgt wie bisher
     #kasten[$ Ks ps = qs $]
   ])
 
 #schritt(5, [Beispiel: hängender Stab, zwei lineare Elemente], verhaeltnis: (0.5fr, 1.4fr),
-  bild("bilder/v4-haengend.svg", breite: 100%),
+  bild("bilder/v4-haengend.svg", breite: 78%),
   [
     Eigengewicht $q_0$, $E A$ konstant, $L^e = L \/ 2$, Knoten von oben; unten ist $p_1^e$, oben $p_2^e$:
     $ vq^e = (q_0 L) / 4 mat(1; 1), quad Lam^((1)) = mat(0, 1, 0; 1, 0, 0), quad Lam^((2)) = mat(0, 0, 1; 0, 1, 0) $
@@ -67,14 +69,14 @@ werden über die Arbeit auf die Knoten des Elements verteilt und dann wie die St
       + underbrace(mat(q_2^((1)); q_1^((1)); 0), Lam^((1) #T) vq^((1)))
       + underbrace(mat(0; q_2^((2)); q_1^((2))), Lam^((2) #T) vq^((2)))
       = mat(q_1 + (q_0 L) / 4; (q_0 L) / 2; (q_0 L) / 4) $
-    Lagerkraft $q_1 = - q_0 L$ trägt das ganze Gewicht. Die Knotenverschiebungen sind exakt, dazwischen ist
-    $u$ linear.
+    Lagerkraft $q_1 = - q_0 L$: das ganze Gewicht. Die Knotenverschiebungen sind exakt.
   ])
 
 #v(1fr)
 #merke[
   *Merke*
-  - Elementlasten verteilt man arbeitsgleich über die Ansatzfunktionen: $vq^e = integral vN^(e #T) q_x dif x^e$.
+  - Elementlasten verteilt man arbeitsgleich über die Ansatzfunktionen:
+    $vq^e = integral vN^(e #T) q_x dif x^e + vN^(e #T) (x_F) F$.
   - Steifigkeit und Lasten laufen über dieselbe Inzidenzmatrix ins System; am Knoten wird addiert.
   - Die Lagerkraft folgt aus der Zeile des gesperrten Freiheitsgrads, nach dem Lösen.
 ]

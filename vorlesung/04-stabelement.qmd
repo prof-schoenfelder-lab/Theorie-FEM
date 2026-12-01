@@ -671,19 +671,36 @@ qeq = Integrate[Nq q0,
 ::: {.schritt zeige="system"}
 ### Die Elementlasten im System
 
-Die äußere Energie des Systems ist die Arbeit der Knotenkräfte plus die Arbeit in allen Elementen. Die
-Elementfreiheitsgrade kommen aus den Systemfreiheitsgraden, $\mathbf{p}^e = \boldsymbol{\Lambda}^e\mathbf{p}_{sys}$,
-also transponiert $\mathbf{p}^{e\mathsf{T}} = \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{e\mathsf{T}}$ (Reihenfolge
-umgekehrt). Eingesetzt steht in jedem Summanden vorn $\mathbf{p}_{sys}^\mathsf{T}$, das wir ausklammern:
+Bisher war die äußere Energie nur die Arbeit der Knotenkräfte, $\Pi_a = -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys}$.
+Jetzt kommt in **jedem Element** die Arbeit seiner Lasten dazu, $\Pi_a^e = -\mathbf{p}^{e\mathsf{T}}\mathbf{q}^e$. Alle
+Elemente zusammen ergeben die Summe über $e$:
 
 $$
 \begin{aligned}
-\Pi_a &= -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} - \sum_e \mathbf{p}^{e\mathsf{T}}\mathbf{q}^e \\
-&= -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} - \sum_e \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e \\
-&= -\mathbf{p}_{sys}^\mathsf{T}\Big(\mathbf{q}^*_{sys}
-+ \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e\Big) \\
-&= -\mathbf{p}_{sys}^\mathsf{T}\,\mathbf{q}_{sys}
+\Pi_a &= -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} + \sum_e \Pi_a^e \\
+&= -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} - \sum_e \mathbf{p}^{e\mathsf{T}}\mathbf{q}^e
 \end{aligned}
+$$
+
+Die Elementfreiheitsgrade kommen aus den Systemfreiheitsgraden. Transponiert kehrt sich die Reihenfolge um:
+
+$$
+\mathbf{p}^e = \boldsymbol{\Lambda}^e\mathbf{p}_{sys}
+\quad\Rightarrow\quad
+\mathbf{p}^{e\mathsf{T}} = \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{e\mathsf{T}}
+$$
+
+Eingesetzt:
+
+$$
+\Pi_a = -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} - \sum_e \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e
+$$
+
+$\mathbf{p}_{sys}^\mathsf{T}$ hängt nicht von $e$ ab und steht in jedem Summanden vorn. Ausgeklammert:
+
+$$
+\Pi_a = -\mathbf{p}_{sys}^\mathsf{T}\Big(\mathbf{q}^*_{sys} + \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e\Big)
+= -\mathbf{p}_{sys}^\mathsf{T}\,\mathbf{q}_{sys}
 $$
 
 Die Elementlasten werden **genau wie die Elementsteifigkeiten** über die Inzidenzmatrizen zusammengebaut:
