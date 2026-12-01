@@ -477,7 +477,7 @@ sigfem = Piecewise[{
    }] /. datafe /. data;
 Plot[Evaluate[{uex, ufem}], {x, 0, 1000}, PlotLegends -> {"exakt", "FEM"},
   PlotTheme -> {"Detailed", "LargeLabels"}, FrameLabel -> {"x in mm", "u in mm"}]
-Plot[Evaluate[{sigex, sigfem}], {x, 0, 1000}, Exclusions -> None, PlotLegends -> {"exakt", "FEM"},
+Plot[Evaluate[{sigex, sigfem}], {x, 0, 1000}, PlotLegends -> {"exakt", "FEM"},
   PlotTheme -> {"Detailed", "LargeLabels"}, FrameLabel -> {"x in mm", "σ in MPa"}]
 ```
 :::

@@ -10,10 +10,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       158,          7]
-NotebookDataLength[    134727,       2291]
-NotebookOptionsPosition[    132385,       2257]
-NotebookOutlinePosition[    132678,       2271]
-CellTagsIndexPosition[    132635,       2268]
+NotebookDataLength[    134835,       2293]
+NotebookOptionsPosition[    132493,       2259]
+NotebookOutlinePosition[    132786,       2273]
+CellTagsIndexPosition[    132743,       2270]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
@@ -1214,7 +1214,8 @@ Zusatzaufgaben:
 d) die Stabkr\[ADoubleDot]fte aller St\[ADoubleDot]be (in N),
 e) die Verschiebung (in mm) eines Punktes P im Abstand von 110 mm von der \
 linken Wand,
-f) die Verschiebung von P, wenn das System komplett aus Aluminium besteht.\
+f) die Verschiebung von P sowie Verschiebungs- und Spannungsverlauf (Bilder), \
+wenn das System komplett aus Aluminium besteht.\
 \>", "Text"],
 
 Cell["Hinweise", "Subsection"],
@@ -2246,7 +2247,8 @@ b) u(x) in jedem Stab linear, beide Abs\[ADoubleDot]tze nach links verschoben
 c) \[Sigma] = \[Minus]116,0 / \[Minus]75,8 / 92,4 MPa
 d) S = \[Minus]16 698 / \[Minus]36 698 / 13 302 N
 e) u(P) = \[Minus]0,1434 mm
-f) ganz aus Aluminium: u(P) = \[Minus]0,1538 mm\
+f) ganz aus Aluminium: u(P) = \[Minus]0,1538 mm, \[Sigma] = \[Minus]107,1 / \
+\[Minus]73,2 / 101,2 MPa\
 \>", "Text"],
 
 Cell["L\[ODoubleDot]sung", "Section"],
@@ -2270,29 +2272,29 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[558, 20, 56, 0, 87, "Title",ExpressionUUID->"2adb29ec-c596-470a-b95e-222efdc9e450"],
-Cell[617, 22, 120, 1, 87, "Subtitle",ExpressionUUID->"b8bd0a9b-e800-4d1a-b586-42ee7af21905"],
-Cell[740, 25, 26, 0, 87, "Section",ExpressionUUID->"a561967b-d4d4-42c9-a7ce-19dd722d3617"],
-Cell[769, 27, 176, 3, 87, "Text",ExpressionUUID->"a9914113-50bb-47a1-a34e-68ec04816b71"],
-Cell[948, 32, 38660, 640, 87, "Text",ExpressionUUID->"b9f07757-6a84-4121-be11-474bc45b080f"],
-Cell[39611, 674, 116, 3, 87, "Text",ExpressionUUID->"404f3740-cd67-4c83-b652-4e452659df82"],
-Cell[39730, 679, 31413, 521, 87, "Text",ExpressionUUID->"3942a99a-3d93-4b46-ac17-c3565155b12d"],
-Cell[71146, 1202, 88, 2, 87, "Text",ExpressionUUID->"a6dbc2d8-38f6-4c25-bc2a-042f44d5e86c"],
-Cell[71237, 1206, 579, 11, 87, "Text",ExpressionUUID->"a60795bd-8deb-4426-95e4-41dedf11c1f1"],
-Cell[71819, 1219, 30, 0, 87, "Subsection",ExpressionUUID->"14af99ba-9fb7-4fea-abb1-7ed267956cde"],
-Cell[71852, 1221, 487, 8, 87, "Text",ExpressionUUID->"1f49a778-c243-41e4-b42e-e44192225467"],
-Cell[72342, 1231, 64, 0, 87, "Subsubsection",ExpressionUUID->"2963ae2d-4f4f-4c0d-bf47-2606846744f1"],
-Cell[72409, 1233, 198, 4, 87, "Text",ExpressionUUID->"1cc7a55c-eedc-4baf-843a-0696eb73578f"],
-Cell[72610, 1239, 58289, 961, 87, "Text",ExpressionUUID->"de85f459-f9c3-42de-bb14-942727ee3b16"],
-Cell[130902, 2202, 57, 0, 87, "Text",ExpressionUUID->"b6965997-f853-46d0-a95a-8a7192c599dd"],
-Cell[130962, 2204, 417, 15, 87, "Input",ExpressionUUID->"e1fd44f1-d39b-451e-a9bb-2a0559a33b5e"],
-Cell[131382, 2221, 60, 1, 87, "Input",ExpressionUUID->"f0cb1ece-cf8f-4d6f-8729-7c2265b93c02"],
-Cell[131445, 2224, 82, 1, 87, "Text",ExpressionUUID->"14100456-7140-4782-bee0-925f3ceaea66"],
-Cell[131530, 2227, 271, 10, 87, "Input",ExpressionUUID->"12715b29-60fc-4961-8074-ac9c3cc262a3"],
-Cell[131804, 2239, 40, 0, 87, "Subsection",ExpressionUUID->"092b03d2-4290-4d5f-ac31-9690ae80045f"],
-Cell[131847, 2241, 387, 8, 87, "Text",ExpressionUUID->"8ab89fcc-869f-44e2-af2b-d2b06474068f"],
-Cell[132237, 2251, 37, 0, 87, "Section",ExpressionUUID->"21b5d631-ec2a-4e33-b9d1-f881a1df1ccf"],
-Cell[132277, 2253, 104, 2, 87, "Input",ExpressionUUID->"677b887c-bd14-4d12-90a8-ee8b160cdda7"]
+Cell[558, 20, 56, 0, 87, "Title",ExpressionUUID->"e5eba52c-23f4-4ead-9eeb-604b2b3ee0c3"],
+Cell[617, 22, 120, 1, 87, "Subtitle",ExpressionUUID->"7b091203-3804-494f-a9c9-92c28021f8a0"],
+Cell[740, 25, 26, 0, 87, "Section",ExpressionUUID->"1d2c776c-3297-4999-808a-88d411905b49"],
+Cell[769, 27, 176, 3, 87, "Text",ExpressionUUID->"3c513ce6-6879-41d8-8e57-4267289bb8b5"],
+Cell[948, 32, 38660, 640, 87, "Text",ExpressionUUID->"6ea3488d-fded-45f3-9f12-d483ec349380"],
+Cell[39611, 674, 116, 3, 87, "Text",ExpressionUUID->"62d4217b-3615-4c33-a0c2-34aa8afc4235"],
+Cell[39730, 679, 31413, 521, 87, "Text",ExpressionUUID->"66ce0157-a479-4a57-83cb-cbb5c332d0d9"],
+Cell[71146, 1202, 88, 2, 87, "Text",ExpressionUUID->"e29dd106-0de8-44df-be35-e5456e229191"],
+Cell[71237, 1206, 632, 12, 87, "Text",ExpressionUUID->"cf74d9fd-9dd4-4f0e-9abc-9359cc70eeb9"],
+Cell[71872, 1220, 30, 0, 87, "Subsection",ExpressionUUID->"7c1f09fc-d718-4b18-a2b6-8ce2dc522f4a"],
+Cell[71905, 1222, 487, 8, 87, "Text",ExpressionUUID->"a37beab0-8321-4e3e-a576-0ea39e01bd2f"],
+Cell[72395, 1232, 64, 0, 87, "Subsubsection",ExpressionUUID->"f5c69d7a-b44f-4ffb-9932-35da90f4aba0"],
+Cell[72462, 1234, 198, 4, 87, "Text",ExpressionUUID->"229afd7a-40df-48fd-b596-111ff8cd41ff"],
+Cell[72663, 1240, 58289, 961, 87, "Text",ExpressionUUID->"87886bef-1d1c-4f2d-86cd-46204bcf52f4"],
+Cell[130955, 2203, 57, 0, 87, "Text",ExpressionUUID->"6c35f4e2-8652-41cc-b985-de6e039af09b"],
+Cell[131015, 2205, 417, 15, 87, "Input",ExpressionUUID->"60dad554-7c28-49dd-a239-ad02922f66c1"],
+Cell[131435, 2222, 60, 1, 87, "Input",ExpressionUUID->"cab3007e-5187-4d8a-8120-36f96261511d"],
+Cell[131498, 2225, 82, 1, 87, "Text",ExpressionUUID->"309319ab-417b-44b8-b03f-66b433e07195"],
+Cell[131583, 2228, 271, 10, 87, "Input",ExpressionUUID->"88ea7dbf-bb04-4a54-b2eb-c65fd2cebc6f"],
+Cell[131857, 2240, 40, 0, 87, "Subsection",ExpressionUUID->"a74dfc33-3fef-4b61-a45f-48f6c060f06e"],
+Cell[131900, 2242, 442, 9, 87, "Text",ExpressionUUID->"894755bd-e0b5-464e-96dd-6cb332fcd5b4"],
+Cell[132345, 2253, 37, 0, 87, "Section",ExpressionUUID->"4ac0f885-ce76-4979-951c-007858dc8c48"],
+Cell[132385, 2255, 104, 2, 87, "Input",ExpressionUUID->"c4191706-8f6f-4279-aa47-70cbb43b822e"]
 }
 ]
 *)

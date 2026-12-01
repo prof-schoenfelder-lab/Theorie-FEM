@@ -959,7 +959,7 @@ sigfem = Piecewise[{
    {sige[[2]], Subscript[L, 1] < x <= Subscript[L, 1] + Subscript[L, 2]},
    {sige[[3]], Subscript[L, 1] + Subscript[L, 2] < x <= Subscript[L, 1] + Subscript[L, 2] + Subscript[L, 3]}
    }] /. datafe /. data;
-Plot[Evaluate[{sigex, sigfem}], {x, 0, 1000}, Exclusions -> None,
+Plot[Evaluate[{sigex, sigfem}], {x, 0, 1000},
   PlotLegends -> {"exakt", "FEM"}, PlotTheme -> {"Detailed", "LargeLabels"},
   FrameLabel -> {"x in mm", "σ in MPa"}]
 ```
