@@ -46,6 +46,10 @@ BILDER = {
     "stabsystem-u": ("grafiken/ritz/stabsystem.svg", ["ergebnis"], "20 390 680 170"),
     "konisch": ("grafiken/ritz/konisch-ritz.svg", ["system"], "90 20 650 120"),
     "konisch-ritz": ("grafiken/ritz/konisch-ritz.svg", ["achsen", "exakt", "grad1", "grad2", "grad3"], "10 150 710 510"),
+    # V4
+    "v4-a-verlauf": ("grafiken/stabelement/element-linear.svg", ["a_verlauf", "mittel"], "40 255 360 305"),
+    "v4-formfkt": ("grafiken/stabelement/quadratisch.svg", ["formfkt"], "430 240 350 275"),
+    "v4-linienlast": ("grafiken/stabelement/lasten.svg", ["linie", "quad"], "140 185 520 335"),
 }
 
 

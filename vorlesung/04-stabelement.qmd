@@ -874,6 +874,12 @@ der Systemlastvektor $\mathbf{q}_{sys}$.
 
 ::::
 
+## Lernblatt
+
+Die Kernzusammenhänge dieser Vorlesung auf einer Seite: Herleitung in Schritten und das Wichtigste zum Merken. Zum Ausdrucken und Wiederholen.
+
+- [Quadratisches Stabelement, Lasten im Element (PDF)](../lernblaetter/04-stabelement.pdf){target="_blank"}
+
 ## Übungen mit Mathematica
 
 ::: {.aufgabe}

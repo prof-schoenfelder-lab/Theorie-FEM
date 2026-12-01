@@ -43,7 +43,8 @@ def _(mo):
     in die Knoten.
 
     > Mit $A_1/A_0 = 1$ und $F = 0$: Wann sind die Knotenverschiebungen exakt?
-    > Wie sieht die Normalkraft mit linearen und mit quadratischen Elementen aus?
+    > Wie sehen Normalkraft und Spannung mit linearen und mit quadratischen Elementen aus?
+    > Warum ist die Spannung am unteren Ende so schwer zu treffen?
     """)
     return
 
@@ -115,15 +116,18 @@ def _(kraft, np, verh):
         lager = Ksys[0] @ p - qsys[0]            # Lagerkraft q_1 aus der ersten Zeile
 
         def verlauf(m=40):
-            xs, us, Ns = [], [], []
+            """Verläufe je Element: Verschiebung u, Spannung sigma = E N' p^e und Normalkraft N = A sigma."""
+            xs, us, Ns, Ss = [], [], [], []
             for e in range(n):
                 sv = np.linspace(0, 1, m)
                 pe = Lam[e] @ p
                 xx = e * Le + sv * Le
                 xs.append(xx)
                 us.append(np.array([N(k, t)[0] @ pe for t in sv]))
-                Ns.append(np.array([E * A(xi) * (N(k, t)[1] @ pe) / Le for xi, t in zip(xx, sv)]))
-            return xs, us, Ns
+                sig = np.array([E * (N(k, t)[1] @ pe) / Le for t in sv])
+                Ss.append(sig)
+                Ns.append(A(xx) * sig)
+            return xs, us, Ns, Ss
 
         return Le, qsys, p, lager, verlauf
 
@@ -166,7 +170,7 @@ def _(A1, GRUEN, kraft, n, np, plt, typ):
 def _(BLAU, KOMMA, L, Nex, ROT, fem, n, plt, typ, uex, xf):
     k = 1 if typ.value == "linear" else 2
     Le, qsys, p, lager, verlauf = fem(n.value, k)
-    xs, us, Ns = verlauf()
+    xs, us, Ns, Ss = verlauf()
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
     ax1.plot(xf, uex, color=BLAU, lw=2, label="exakt")
@@ -184,12 +188,32 @@ def _(BLAU, KOMMA, L, Nex, ROT, fem, n, plt, typ, uex, xf):
         _ax.xaxis.set_major_formatter(KOMMA); _ax.yaxis.set_major_formatter(KOMMA)
     fig.tight_layout()
     fig
-    return k, lager, p, qsys
+    return Ss, k, lager, p, qsys, xs
 
 
 @app.cell
-def _(L, Nex, k, lager, mo, n, p, qsys, uex):
+def _(A, BLAU, KOMMA, Nex, ROT, Ss, plt, xf, xs):
+    # Spannung sigma = N/A: exakt stetig, FEM je Element konstant (linear) bzw. linear (quadratisch), mit Sprüngen
+    sigex = Nex / A(xf)
+    figs, axs = plt.subplots(figsize=(10, 3.8))
+    axs.plot(xf, sigex, color=BLAU, lw=2, label="exakt")
+    for _i, (_x, _s) in enumerate(zip(xs, Ss)):
+        axs.plot(_x, _s, color=ROT, lw=1.6, label="FEM" if _i == 0 else None)
+    for _i in range(len(xs) - 1):                       # Sprung am Elementrand gestrichelt
+        axs.plot([xs[_i][-1]] * 2, [Ss[_i][-1], Ss[_i + 1][0]], color=ROT, lw=0.8, ls=":")
+    axs.set_xlabel("$x$ in mm"); axs.set_ylabel(r"$\sigma$ in MPa"); axs.set_ylim(0, None)
+    axs.set_title("Spannung über den Stab", fontsize=14)
+    axs.grid(alpha=0.3); axs.legend(loc="upper left")
+    axs.xaxis.set_major_formatter(KOMMA); axs.yaxis.set_major_formatter(KOMMA)
+    figs.tight_layout()
+    figs
+    return (sigex,)
+
+
+@app.cell
+def _(Nex, Ss, k, lager, mo, n, p, qsys, sigex, uex):
     fu = (p[-1] - uex[-1]) / uex[-1] * 100
+    fs = (Ss[-1][-1] - sigex[-1]) / sigex[-1] * 100
 
     def kz(v, fmt):
         """Zahl mit deutschem Komma (Tabelle außerhalb von Formeln)."""
@@ -199,6 +223,7 @@ def _(L, Nex, k, lager, mo, n, p, qsys, uex):
         f"**{n.value} Elemente, {n.value * k + 1} Systemfreiheitsgrade**\n\n"
         f"| | FEM | exakt | Fehler |\n|:--|:-:|:-:|:-:|\n"
         f"| Verschiebung am unteren Ende $u(L)$ in mm | {kz(p[-1], '.5f')} | {kz(uex[-1], '.5f')} | {kz(fu, '+.2f')} % |\n"
+        f"| Spannung am unteren Ende $\\sigma(L)$ in MPa | {kz(Ss[-1][-1], '.3f')} | {kz(sigex[-1], '.3f')} | {kz(fs, '+.1f')} % |\n"
         f"| Lagerkraft $q_1$ in N | {kz(lager, '.2f')} | {kz(-Nex[0], '.2f')} | |\n"
     )
     if len(qsys) <= 7:
