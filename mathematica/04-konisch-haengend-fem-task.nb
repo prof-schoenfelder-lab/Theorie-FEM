@@ -10,10 +10,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       158,          7]
-NotebookDataLength[    197023,       3378]
-NotebookOptionsPosition[    193995,       3337]
-NotebookOutlinePosition[    194288,       3351]
-CellTagsIndexPosition[    194245,       3348]
+NotebookDataLength[    204062,       3576]
+NotebookOptionsPosition[    198921,       3513]
+NotebookOutlinePosition[    199214,       3527]
+CellTagsIndexPosition[    199171,       3524]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
@@ -2634,30 +2634,28 @@ Gegeben: E = 210 000 MPa, L = 10 000 mm, A0 = 100 mm\.b2 (oben), A1 = 20 mm\
 
 Cell["\<\
 Berechnen Sie mit der FEM:
-a) mit zwei linearen Elementen gleicher L\[ADoubleDot]nge: \
-Elementsteifigkeitsmatrizen und Elementlastvektoren, Ksys und qsys, \
+a) mit zwei linearen Elementen gleicher L\[ADoubleDot]nge: Ksys und qsys, \
 Knotenverschiebungen und Lagerkraft,
 b) dasselbe mit zwei quadratischen Elementen,
 c) Verschiebungs- und Spannungsverl\[ADoubleDot]ufe beider \
 L\[ODoubleDot]sungen im Vergleich mit der exakten L\[ODoubleDot]sung \
 (Bilder),
-d) die Fehler von u(L). Vergleichen Sie mit Ritz aus Vorlesung 2: Rechnen Sie \
-mit einem einzigen linearen und einem einzigen quadratischen Element \
-(Bilder). Was ist ein einziges Element?\
+d) die Fehler von u(L). Vergleichen Sie mit Ritz aus Vorlesung 2: Was ist ein \
+einziges Element?\
 \>", "Text"],
 
 Cell["Hinweise", "Subsection"],
 
 Cell["\<\
-Querschnitt und Linienlast sind in jedem Element linear. Die \
-Elementsteifigkeitsmatrizen KeAlin (linear) und KqAlin (quadratisch) stehen \
-fertig in den Hinweiszellen unten. Elementlast: qe = \[Integral] Ne^T q(x) dx \
-mit der Linienlast qxe.
+Querschnitt und Linienlast sind in jedem Element linear. \
+Elementsteifigkeitsmatrizen (KeAlin, KqAlin) und Elementlastvektoren (qelin, \
+qeqlin) stehen fertig in den Hinweiszellen unten, ebenso die exakte L\
+\[ODoubleDot]sung zum Vergleich.
 Systemlastvektor: qsys = q*sys + \[Sum] \[CapitalLambda]e^T qe; q*sys enth\
 \[ADoubleDot]lt die Lagerkraft q1 oben und F unten.
-Knoten von oben nach unten nummerieren, x zeigt nach unten.
-Exakte L\[ODoubleDot]sung \[UDoubleDot]ber die DGL (E A u')' = \[Minus]q wie \
-in Vorlesung 2.\
+Knoten von oben nach unten nummerieren, x zeigt nach unten. Die Elementwerte \
+(L, E, Querschnitt und Linienlast an den Elementenden) in einer Liste datafe \
+sammeln.\
 \>", "Text"],
 
 Cell["Hinweise zum Stabelement", "Subsubsection"],
@@ -2667,8 +2665,9 @@ Elementfreiheitsgrade: p1e am rechten (unteren), p2e am linken (oberen) \
 Knoten, beim quadratischen Element p3e in der Mitte. Elementgr\[ODoubleDot]\
 \[SZ]en tragen den Index e (Eingabe mit Strg + _). Querschnitt und Linienlast \
 sind im Element linear: A2e, qx2e am Elementanfang, A1e, qx1e am Elementende. \
-Die Elementsteifigkeitsmatrizen d\[UDoubleDot]rfen Sie direkt verwenden \
-(Herleitung in der Vorlesung). Diese Zellen zuerst auswerten.\
+Die Elementsteifigkeitsmatrizen und Elementlastvektoren d\[UDoubleDot]rfen \
+Sie direkt verwenden (Herleitung in der Vorlesung). Diese Zellen zuerst \
+auswerten.\
 \>", "Text"],
 
 Cell[BoxData[
@@ -3192,22 +3191,6 @@ Cell[BoxData[
         SubsuperscriptBox["x", "e", "2"]}], 
        SubsuperscriptBox["L", "e", "2"]]}]}], "}"}]}], ";"}]], "Input"],
 
-Cell["Lineare Linienlast im Element:", "Text"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{"qxe", "=", 
-   RowBox[{
-    SubscriptBox["qx2", "e"], "+", 
-    FractionBox[
-     RowBox[{
-      RowBox[{"(", 
-       RowBox[{
-        SubscriptBox["qx1", "e"], "-", 
-        SubscriptBox["qx2", "e"]}], ")"}], " ", 
-      SubscriptBox["x", "e"]}], 
-     SubscriptBox["L", "e"]]}]}], ";"}]], "Input"],
-
 Cell["\<\
 Elementsteifigkeitsmatrix des linearen Elements mit linearem Querschnitt (2 \
 \[Times] 2, Reihenfolge p1e, p2e):\
@@ -3313,6 +3296,199 @@ Cell[BoxData[
 Cell[BoxData[
  RowBox[{"KqAlin", "//", "MatrixForm"}]], "Input"],
 
+Cell["\<\
+Elementlastvektor des linearen Elements f\[UDoubleDot]r eine lineare \
+Linienlast von qx2e (Anfang) nach qx1e (Ende), Reihenfolge p1e, p2e:\
+\>", "Text"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"qelin", "=", 
+   RowBox[{
+    FractionBox["1", "6"], " ", 
+    SubscriptBox["L", "e"], " ", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"2", " ", 
+        SubscriptBox["qx1", "e"]}], "+", 
+       SubscriptBox["qx2", "e"]}], ",", 
+      RowBox[{
+       SubscriptBox["qx1", "e"], "+", 
+       RowBox[{"2", " ", 
+        SubscriptBox["qx2", "e"]}]}]}], "}"}]}]}], ";"}]], "Input"],
+
+Cell["\<\
+Elementlastvektor des quadratischen Elements f\[UDoubleDot]r eine lineare \
+Linienlast, Reihenfolge p1e, p2e, p3e:\
+\>", "Text"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"qeqlin", "=", 
+   RowBox[{
+    FractionBox["1", "6"], " ", 
+    SubscriptBox["L", "e"], " ", 
+    RowBox[{"{", 
+     RowBox[{
+      SubscriptBox["qx1", "e"], ",", 
+      SubscriptBox["qx2", "e"], ",", 
+      RowBox[{"2", " ", 
+       RowBox[{"(", 
+        RowBox[{
+         SubscriptBox["qx1", "e"], "+", 
+         SubscriptBox["qx2", "e"]}], ")"}]}]}], "}"}]}]}], ";"}]], "Input"],
+
+Cell["Gegebene Gr\[ODoubleDot]\[SZ]en und exakte L\[ODoubleDot]sung (zum \
+Vergleich)", "Subsubsection"],
+
+Cell["\<\
+Daten, Querschnitt A(x) und Linienlast q(x) sowie die exakte \
+L\[ODoubleDot]sung der Differentialgleichung. Diese Zellen ebenfalls zuerst \
+auswerten; uex und sigex brauchen Sie f\[UDoubleDot]r den Vergleich.\
+\>", "Text"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"data", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"Em", "\[Rule]", "210000"}], ",", 
+     RowBox[{"L", "\[Rule]", "10000"}], ",", 
+     RowBox[{"A0", "\[Rule]", "100"}], ",", 
+     RowBox[{"A1", "\[Rule]", "20"}], ",", 
+     RowBox[{"rho", "\[Rule]", 
+      FractionBox["785", 
+       SuperscriptBox["10", "8"]]}], ",", 
+     RowBox[{"g", "\[Rule]", 
+      FractionBox["981", "100"]}], ",", 
+     RowBox[{"F", "\[Rule]", "50"}]}], "}"}]}], ";"}]], "Input"],
+
+Cell["\<\
+Werte in N und mm: E in MPa = N/mm\.b2, rho in kg/mm\.b3, g in m/s\.b2. Das \
+Produkt rho g hat dann die Einheit N/mm\.b3.\
+\>", "Text",
+ CellMargins->{{66, 10}, {10, 2}},
+ FontColor->GrayLevel[0.35]],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"Ax", "=", 
+   RowBox[{"A0", "-", 
+    FractionBox[
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"A0", "-", "A1"}], ")"}], " ", "x"}], "L"]}]}], ";"}]], "Input"],
+
+Cell["Querschnitt, oben A0, unten A1.", "Text",
+ CellMargins->{{66, 10}, {10, 2}},
+ FontColor->GrayLevel[0.35]],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"qx", "=", 
+   RowBox[{"rho", " ", "g", " ", "Ax"}]}], ";"}]], "Input"],
+
+Cell["\<\
+Eigengewicht als Linienlast in N/mm, linear wie der Querschnitt.\
+\>", "Text",
+ CellMargins->{{66, 10}, {10, 2}},
+ FontColor->GrayLevel[0.35]],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"dgl", "=", 
+   RowBox[{
+    RowBox[{"D", "[", 
+     RowBox[{
+      RowBox[{"Em", " ", "Ax", " ", 
+       RowBox[{"D", "[", 
+        RowBox[{
+         RowBox[{"u", "[", "x", "]"}], ",", "x"}], "]"}]}], ",", "x"}], "]"}],
+     "\[Equal]", 
+    RowBox[{"-", "qx"}]}]}], ";"}]], "Input"],
+
+Cell["Differentialgleichung (E A u')' = \[Minus]q wie in Vorlesung 2.", "Text",
+ CellMargins->{{66, 10}, {10, 2}},
+ FontColor->GrayLevel[0.35]],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"rb1", "=", 
+   RowBox[{
+    RowBox[{"u", "[", "0", "]"}], "\[Equal]", "0"}]}], ";"}]], "Input"],
+
+Cell["Oben eingespannt.", "Text",
+ CellMargins->{{66, 10}, {10, 2}},
+ FontColor->GrayLevel[0.35]],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"rb2", "=", 
+   RowBox[{
+    RowBox[{"(", 
+     RowBox[{
+      RowBox[{"Em", " ", "Ax", " ", 
+       RowBox[{"D", "[", 
+        RowBox[{
+         RowBox[{"u", "[", "x", "]"}], ",", "x"}], "]"}]}], "/.", 
+      "\[VeryThinSpace]", 
+      RowBox[{"x", "\[Rule]", "L"}]}], ")"}], "\[Equal]", "F"}]}], 
+  ";"}]], "Input"],
+
+Cell["Unten wirkt die Normalkraft F.", "Text",
+ CellMargins->{{66, 10}, {10, 2}},
+ FontColor->GrayLevel[0.35]],
+
+Cell[BoxData[
+ RowBox[{"uex", "=", 
+  RowBox[{"Simplify", "[", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"u", "[", "x", "]"}], "/.", "\[VeryThinSpace]", 
+     RowBox[{
+      RowBox[{"DSolve", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"dgl", ",", "rb1", ",", "rb2"}], "}"}], "/.", 
+         "\[VeryThinSpace]", "data"}], ",", 
+        RowBox[{"u", "[", "x", "]"}], ",", "x"}], "]"}], 
+      "\[LeftDoubleBracket]", "1", "\[RightDoubleBracket]"}]}], ",", 
+    RowBox[{"0", "<", "x", "<", "10000"}]}], "]"}]}]], "Input"],
+
+Cell["\<\
+Exakte Verschiebung. DSolve liefert Logarithmen mit negativem Argument (ein \
+Imagin\[ADoubleDot]rteil, der sich wegk\[UDoubleDot]rzt); Simplify mit der \
+Annahme 0 < x < L macht den Ausdruck reell.\
+\>", "Text",
+ CellMargins->{{66, 10}, {10, 2}},
+ FontColor->GrayLevel[0.35]],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"sigex", "=", 
+   RowBox[{
+    RowBox[{"Em", " ", 
+     RowBox[{"D", "[", 
+      RowBox[{"uex", ",", "x"}], "]"}]}], "/.", "\[VeryThinSpace]", 
+    "data"}]}], ";"}]], "Input"],
+
+Cell["Exakte Spannung.", "Text",
+ CellMargins->{{66, 10}, {10, 2}},
+ FontColor->GrayLevel[0.35]],
+
+Cell[BoxData[
+ RowBox[{"N", "[", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"uex", ",", "sigex"}], "}"}], "/.", "\[VeryThinSpace]", 
+   RowBox[{"x", "\[Rule]", "10000"}]}], "]"}]], "Input"],
+
+Cell["u(L) in mm und \[Sigma](L) in MPa.", "Text",
+ CellMargins->{{66, 10}, {10, 2}},
+ FontColor->GrayLevel[0.35]],
+
 Cell["Kontrollergebnisse", "Subsection"],
 
 Cell["\<\
@@ -3350,36 +3526,58 @@ CellTagsIndex->{}
 *)
 (*NotebookFileOutline
 Notebook[{
-Cell[558, 20, 75, 0, 87, "Title",ExpressionUUID->"700ec008-595d-4bce-be6f-e833692f8926"],
-Cell[636, 22, 120, 1, 87, "Subtitle",ExpressionUUID->"47603fc6-fe15-49a8-afe3-2540e276d827"],
-Cell[759, 25, 26, 0, 87, "Section",ExpressionUUID->"20997ae1-ab44-4538-9d50-84545bc2126e"],
-Cell[788, 27, 365, 6, 87, "Text",ExpressionUUID->"0c00ab92-f23d-4cf7-868d-c9aa7749f966"],
-Cell[1156, 35, 67696, 1116, 87, "Text",ExpressionUUID->"e78251c8-4d30-43eb-8ded-8998665b3a3c"],
-Cell[68855, 1153, 146, 3, 87, "Text",ExpressionUUID->"4fb586d2-3a23-4513-a683-7a909b512dad"],
-Cell[69004, 1158, 89232, 1469, 87, "Text",ExpressionUUID->"19b3e170-b3e2-48b6-a74b-f9dc123cf637"],
-Cell[158239, 2629, 165, 3, 87, "Text",ExpressionUUID->"66830c0f-c2c6-41b0-9c66-1549283886e2"],
-Cell[158407, 2634, 597, 12, 87, "Text",ExpressionUUID->"7464acb2-84aa-4755-aab8-f435210b2409"],
-Cell[159007, 2648, 30, 0, 87, "Subsection",ExpressionUUID->"02a049b3-9bed-48b5-9973-15c562fdd301"],
-Cell[159040, 2650, 551, 10, 87, "Text",ExpressionUUID->"2e03d0f0-2d7b-4c4a-a2b2-10062787b21b"],
-Cell[159594, 2662, 49, 0, 87, "Subsubsection",ExpressionUUID->"542e1495-ea36-4f6b-ba0f-38f441c7a471"],
-Cell[159646, 2664, 470, 7, 87, "Text",ExpressionUUID->"cc63becf-b817-4980-8415-135c2583a130"],
-Cell[160119, 2673, 28314, 470, 87, "Text",ExpressionUUID->"22775883-fb22-408c-a94a-df9eb3a670b6"],
-Cell[188436, 3145, 55, 0, 87, "Text",ExpressionUUID->"bfe4d80e-8f40-4e22-93b7-6166051133da"],
-Cell[188494, 3147, 298, 11, 87, "Input",ExpressionUUID->"fa6145b8-c7eb-487a-8248-a58a1d8aae03"],
-Cell[188795, 3160, 60, 0, 87, "Text",ExpressionUUID->"705d04ff-29d2-4664-8070-aa5ffd278b64"],
-Cell[188858, 3162, 894, 30, 87, "Input",ExpressionUUID->"dd489ab4-a24a-49c0-b8ca-ea194072e970"],
-Cell[189755, 3194, 46, 0, 87, "Text",ExpressionUUID->"3b646fc4-8f82-4835-813f-1e8fc39e577d"],
-Cell[189804, 3196, 334, 12, 87, "Input",ExpressionUUID->"9becf538-ed73-44ea-b0cc-c65c6f2a7087"],
-Cell[190141, 3210, 136, 3, 87, "Text",ExpressionUUID->"4c800024-65c6-48d2-982d-9a26a05094fb"],
-Cell[190280, 3215, 531, 19, 87, "Input",ExpressionUUID->"b5009fc6-c7be-49bd-a380-08f0b64318b1"],
-Cell[190814, 3236, 64, 1, 87, "Input",ExpressionUUID->"d46918f6-98ec-43d2-8866-85ff719c494d"],
-Cell[190881, 3239, 146, 3, 87, "Text",ExpressionUUID->"03ac68f9-ec0f-4b14-aa4d-1fa944b223ae"],
-Cell[191030, 3244, 2018, 66, 87, "Input",ExpressionUUID->"0dfc48f9-1d40-47c6-baf7-cb76cbaf3738"],
-Cell[193051, 3312, 64, 1, 87, "Input",ExpressionUUID->"53e02abd-2885-47d8-ab41-058ab22c2dfe"],
-Cell[193118, 3315, 40, 0, 87, "Subsection",ExpressionUUID->"016f5051-17c3-46e5-8c55-160413943790"],
-Cell[193161, 3317, 683, 12, 87, "Text",ExpressionUUID->"ac15f62e-bb22-4f24-97b9-8bbcb79d6d0b"],
-Cell[193847, 3331, 37, 0, 87, "Section",ExpressionUUID->"73041c79-32da-477a-a802-e0ac3b1e86ca"],
-Cell[193887, 3333, 104, 2, 87, "Input",ExpressionUUID->"bfed82a3-6bf5-4e2d-9c94-d532b0cb4419"]
+Cell[558, 20, 75, 0, 87, "Title",ExpressionUUID->"b451787d-51dc-4746-a246-d6402bbdb99b"],
+Cell[636, 22, 120, 1, 87, "Subtitle",ExpressionUUID->"1ff3469e-b1aa-4bde-8e6b-07bc6fab3318"],
+Cell[759, 25, 26, 0, 87, "Section",ExpressionUUID->"b28817b3-e271-421c-8f46-e8a67bbbc468"],
+Cell[788, 27, 365, 6, 87, "Text",ExpressionUUID->"846bfd1d-61e1-4f9a-b920-e205dd0551ab"],
+Cell[1156, 35, 67696, 1116, 87, "Text",ExpressionUUID->"4c7484e4-5532-4da3-a71b-e0ef6cebd3f6"],
+Cell[68855, 1153, 146, 3, 87, "Text",ExpressionUUID->"595d21a4-7c2e-4246-9b3c-80c2006c7fdc"],
+Cell[69004, 1158, 89232, 1469, 87, "Text",ExpressionUUID->"4aa734ea-448c-4c97-921d-dc5d9d16aaf4"],
+Cell[158239, 2629, 165, 3, 87, "Text",ExpressionUUID->"c7db8293-cdc1-408d-a9c7-ae4bdfdbded1"],
+Cell[158407, 2634, 449, 10, 87, "Text",ExpressionUUID->"4b07b2d7-43f0-40d4-93f8-9dc406811826"],
+Cell[158859, 2646, 30, 0, 87, "Subsection",ExpressionUUID->"f96dfe70-df85-44c4-ba10-f6928dded3f0"],
+Cell[158892, 2648, 560, 10, 87, "Text",ExpressionUUID->"856c1f1a-b16f-4585-80dc-24d5f22c18cb"],
+Cell[159455, 2660, 49, 0, 87, "Subsubsection",ExpressionUUID->"82bbda44-794a-41b6-b18d-4cc235f01a29"],
+Cell[159507, 2662, 496, 8, 87, "Text",ExpressionUUID->"59f4ebb7-3120-46ad-a1a9-541e7d863ce7"],
+Cell[160006, 2672, 28314, 470, 87, "Text",ExpressionUUID->"ec23117d-e587-4392-9c68-ae0644435ee0"],
+Cell[188323, 3144, 55, 0, 87, "Text",ExpressionUUID->"06396a06-3a80-4213-9516-f71be15cad10"],
+Cell[188381, 3146, 298, 11, 87, "Input",ExpressionUUID->"1c25aa74-9858-487a-88a3-63621298e472"],
+Cell[188682, 3159, 60, 0, 87, "Text",ExpressionUUID->"8b9ab8e6-e5e7-4b38-8166-531273d4a386"],
+Cell[188745, 3161, 894, 30, 87, "Input",ExpressionUUID->"8c4a20e0-4782-4288-b189-03b7e9c8956e"],
+Cell[189642, 3193, 136, 3, 87, "Text",ExpressionUUID->"0244b441-2b3b-4d00-bb17-08fa62114af9"],
+Cell[189781, 3198, 531, 19, 87, "Input",ExpressionUUID->"8586ee85-6e57-4d95-9382-665e7386a382"],
+Cell[190315, 3219, 64, 1, 87, "Input",ExpressionUUID->"92b27b17-8a5f-4724-975a-10c17cc70b31"],
+Cell[190382, 3222, 146, 3, 87, "Text",ExpressionUUID->"815c2eba-994d-4290-9723-0118a6a349fc"],
+Cell[190531, 3227, 2018, 66, 87, "Input",ExpressionUUID->"fafbc1cd-50ff-4f57-af57-aa6a140dbbeb"],
+Cell[192552, 3295, 64, 1, 87, "Input",ExpressionUUID->"5a4315b9-4391-4ff1-b91b-df19455019a5"],
+Cell[192619, 3298, 163, 3, 87, "Text",ExpressionUUID->"daa5e130-3b7c-440a-aac7-1c2bedbc9aa6"],
+Cell[192785, 3303, 431, 15, 87, "Input",ExpressionUUID->"f93928af-342e-46ab-8d19-385d1a6e60b5"],
+Cell[193219, 3320, 138, 3, 87, "Text",ExpressionUUID->"eb0568ff-15cf-4690-b2ba-2e61ee506dd3"],
+Cell[193360, 3325, 416, 14, 87, "Input",ExpressionUUID->"a2e249f9-fc93-4229-ade3-4e559ae9a68c"],
+Cell[193779, 3341, 104, 1, 87, "Subsubsection",ExpressionUUID->"d89d2eb5-190a-4284-a7f8-11cee0d55815"],
+Cell[193886, 3344, 233, 4, 87, "Text",ExpressionUUID->"8d504b58-7962-47a2-93cf-4d52e76a2adc"],
+Cell[194122, 3350, 497, 14, 87, "Input",ExpressionUUID->"45eac389-22a1-42a1-9e09-9d907e323dc1"],
+Cell[194622, 3366, 210, 5, 87, "Text",ExpressionUUID->"731ba2fa-0d53-454a-a626-7e45f6a3be4e"],
+Cell[194835, 3373, 199, 7, 87, "Input",ExpressionUUID->"6a72b200-6180-412f-8ad9-617cc7d9c05e"],
+Cell[195037, 3382, 111, 2, 87, "Text",ExpressionUUID->"c95ab56f-5218-4e20-aeee-4a385ddf7446"],
+Cell[195151, 3386, 105, 3, 87, "Input",ExpressionUUID->"ac54779d-6acc-4744-a8cb-deb684fa90f8"],
+Cell[195259, 3391, 152, 4, 87, "Text",ExpressionUUID->"e579e8d4-cc8a-466a-af3e-b87b2791d178"],
+Cell[195414, 3397, 318, 11, 87, "Input",ExpressionUUID->"8c31edd1-6ea5-4712-a364-5b5d8a5b7a61"],
+Cell[195735, 3410, 143, 2, 87, "Text",ExpressionUUID->"f9aec2a0-81dc-45f5-a7b5-4aee5d1d891c"],
+Cell[195881, 3414, 130, 4, 87, "Input",ExpressionUUID->"7bff9d5c-6c31-4196-9dd2-f16fd970a354"],
+Cell[196014, 3420, 97, 2, 87, "Text",ExpressionUUID->"f0c3698f-4c79-4a4b-8261-866871f1529f"],
+Cell[196114, 3424, 351, 12, 87, "Input",ExpressionUUID->"05949368-b2cb-48a7-a45c-a85768d35a07"],
+Cell[196468, 3438, 110, 2, 87, "Text",ExpressionUUID->"cf143b21-7114-4aca-8030-056a29817569"],
+Cell[196581, 3442, 552, 15, 87, "Input",ExpressionUUID->"b9754447-0012-4013-872e-0299d3fb917a"],
+Cell[197136, 3459, 286, 6, 87, "Text",ExpressionUUID->"37d56d05-eb74-4181-80b2-00637a29ec38"],
+Cell[197425, 3467, 210, 7, 87, "Input",ExpressionUUID->"01f63985-8dd2-4ba8-a4bb-f9ee0f91c83d"],
+Cell[197638, 3476, 96, 2, 87, "Text",ExpressionUUID->"8811daac-c8ef-439e-8385-364898bee6b3"],
+Cell[197737, 3480, 187, 5, 87, "Input",ExpressionUUID->"2be84701-b2cb-41ca-82f1-e898ad52ed9f"],
+Cell[197927, 3487, 114, 2, 87, "Text",ExpressionUUID->"3e69b942-fb7e-4bc9-853b-68bda3cd4dd4"],
+Cell[198044, 3491, 40, 0, 87, "Subsection",ExpressionUUID->"45e4fd81-cb67-4cdd-8c5c-5f5d8c7bec55"],
+Cell[198087, 3493, 683, 12, 87, "Text",ExpressionUUID->"80bce758-1a7a-42e1-b7d1-b716cb426a16"],
+Cell[198773, 3507, 37, 0, 87, "Section",ExpressionUUID->"75217e50-244d-4049-a5b8-aa95419833db"],
+Cell[198813, 3509, 104, 2, 87, "Input",ExpressionUUID->"63805d4e-f926-44d0-80d1-9b2a6a29b7d3"]
 }
 ]
 *)
