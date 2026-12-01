@@ -874,11 +874,12 @@ der Systemlastvektor $\mathbf{q}_{sys}$.
 
 ::::
 
-## Lernblatt
+## Lernblätter
 
-Die Kernzusammenhänge dieser Vorlesung auf einer Seite: Herleitung in Schritten und das Wichtigste zum Merken. Zum Ausdrucken und Wiederholen.
+Die Kernzusammenhänge dieser Vorlesung auf zwei Blättern zu je einer Seite: Herleitung in Schritten und das Wichtigste zum Merken. Zum Ausdrucken und Wiederholen.
 
-- [Quadratisches Stabelement, Lasten im Element (PDF)](../lernblaetter/04-stabelement.pdf){target="_blank"}
+- [Das quadratische Stabelement (PDF)](../lernblaetter/04-quadratisch.pdf){target="_blank"}
+- [Lasten im Element und Systemlastvektor (PDF)](../lernblaetter/04-linienlasten.pdf){target="_blank"}
 
 ## Übungen mit Mathematica
 
@@ -896,4 +897,12 @@ mit FEM: zwei lineare und zwei quadratische Elemente mit linearem Querschnitt un
 Sie mit der exakten Lösung und mit Ritz.
 
 [Aufgabe herunterladen (Mathematica)](../mathematica/04-konisch-haengend-fem-task.nb){download="04-konisch-haengend-fem-task.nb"}
+:::
+
+::: {.aufgabe}
+**Hängender Stab unter Eigenlast: Elementlängen optimieren.** Ein Stab, oben dünn und unten dick, hängt unter seinem
+Eigengewicht. Rechnen Sie erst mit zwei linearen, dann mit zwei quadratischen Elementen und verschieben Sie dann die
+Elementgrenze: Wo sollte sie liegen, damit Verschiebung und Spannung oben gut getroffen werden?
+
+[Aufgabe herunterladen (Mathematica)](../mathematica/04-haengend-eigenlast-fem-task.nb){download="04-haengend-eigenlast-fem-task.nb"}
 :::

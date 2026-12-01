@@ -705,8 +705,64 @@ def aufgabe_haengend_fe():
     return abb.speichern(ZIEL / "aufgabe-haengend-fe.svg")
 
 
+def aufgabe_eigenlast_fe():
+    """System und FE-Modelle zur Übung 04-haengend-eigenlast-fem: hängender Stab, oben dünn (A0/10), unten dick
+    (A0); a) zwei lineare, b) zwei quadratische Elemente gleicher Länge, c) zwei quadratische mit L/3 und 2L/3."""
+    abb = Abbildung(1000, 600, "Hängender Stab unter Eigenlast: System und FE-Modelle")
+    y0, y1, hs, Lg = 100, 500, 0.1, 10000.0
+    Y = lambda xm: y0 + xm / Lg * (y1 - y0)
+    Aq = lambda xm: 80 + 720 * xm / Lg
+
+    def stab(e, xs):
+        e.append(polylinie([(xs - hs * 80, y0), (xs + hs * 80, y0), (xs + hs * 800, y1), (xs - hs * 800, y1)],
+                           "#000000", 1.25, FARBE["bauteil"], schliessen=True))
+        e.append(linie(xs, y0, xs, y1, GRAU, 0.8, "8 3 2 3"))
+        e.append(linie(xs - 40, y0, xs + 40, y0, "#000000", 2.0))                            # Decke
+        for i in range(7):
+            xx = xs - 36 + i * 72 / 6
+            e.append(linie(xx, y0, xx + 8, y0 - 8, "#000000", 0.8))
+
+    # System
+    xs = 150
+    e = abb.ebene("system", "System")
+    e.append(text(xs + 10, 30, "System", "#000000", 18))
+    stab(e, xs)
+    e.append(laengslast((xs, y0 + 8), (xs, y1 - 4), n=8))
+    e.append(lastverlauf((xs + hs * 800 + 14, y0), (xs + hs * 800 + 14, y1), 6, 60, (1, 0), abstand=0))
+    e.append(text(xs + hs * 800 + 62, y0 + 0.45 * (y1 - y0), "q_x(x)", LAST, 18, anker="start"))
+    e.append(pfeil(xs - 22, y0 + 4, xs - 22, y0 + 60, KO, 1.25, (9, 6)))
+    e.append(text(xs - 28, y0 + 50, "x", KO, 21, anker="end"))
+    e.append(mass(xs - 104, y0, xs - 104, y1, "L", abstand=0, hilfslinien=False))
+    e.append(linie(xs - 112, y1, xs - hs * 800 - 4, y1, GR, 0.9))
+    e.append(text(xs + 14, y0 + 30, "A_0/10", "#000000", 16, anker="start"))
+    e.append(text(xs, y1 + 26, "A_0", "#000000", 16))
+    e.append(pfeil(22, y0 + 230, 22, y0 + 300, LAST, 3.0, (18, 11)))
+    e.append(text(16, y0 + 272, "g", LAST, 22, anker="end"))
+
+    def modell(e, xs, typ, grenze, titel):
+        e.append(text(xs, 30, titel, "#000000", 17))
+        stab(e, xs)
+        knoten = [0.0, grenze, Lg]
+        e.append(linie(xs - hs * Aq(grenze) - 8, Y(grenze), xs + hs * Aq(grenze) + 8, Y(grenze), FE, 1.6))
+        for i in range(2):
+            e.append(nummer(xs + hs * Aq(Lg) + 26, Y((knoten[i] + knoten[i + 1]) / 2), i + 1, r=10))
+        pos = knoten if typ == 1 else [0.0, grenze / 2, grenze, (grenze + Lg) / 2, Lg]
+        e.append(text(xs + 16, y0 + 24, "p_1 = [0]", GR, 17, anker="start"))
+        e.append(kreis(xs, y0, 4.4))
+        for k, xm in enumerate(pos[1:], start=2):
+            e.append(kreis(xs, Y(xm), 4.4))
+            e.append(freiheitsgrad(xs, Y(xm), f"p_{k}", winkel=-90, laenge=34, label_seite=-1,
+                                   label_abstand=hs * Aq(xm) + 10))
+
+    e = abb.ebene("modell", "Modelle")
+    modell(e, 410, 1, Lg / 2, "a) 2 lineare")
+    modell(e, 640, 2, Lg / 2, "b) 2 quadratische")
+    modell(e, 870, 2, Lg / 3, "c) L/3 und 2L/3")
+    return abb.speichern(ZIEL / "aufgabe-eigenlast-fe.svg")
+
+
 if __name__ == "__main__":
     for fn in (einstieg, element_linear, quadratisch, konisch_quadratisch, ergebnis_quadratisch, lasten,
                eigengewicht, zusammenfassung, element_quadratisch_hinweis, aufgabe_konisch_quadratisch_fe,
-               aufgabe_haengend_fe):
+               aufgabe_haengend_fe, aufgabe_eigenlast_fe):
         print(fn())

@@ -50,6 +50,13 @@ BILDER = {
     "v4-a-verlauf": ("grafiken/stabelement/element-linear.svg", ["a_verlauf", "mittel"], "40 255 360 305"),
     "v4-formfkt": ("grafiken/stabelement/quadratisch.svg", ["formfkt"], "430 240 350 275"),
     "v4-linienlast": ("grafiken/stabelement/lasten.svg", ["linie", "quad"], "140 185 520 335"),
+    "v4-element-q": ("grafiken/stabelement/quadratisch.svg", ["element", "dof"], "215 35 410 130"),
+    "v4-ansatz-q": ("grafiken/stabelement/quadratisch.svg", ["ansatz"], "45 245 355 305"),
+    "v4-lasten-system": ("grafiken/stabelement/lasten.svg", ["system"], "60 30 700 140"),
+    "v4-linie": ("grafiken/stabelement/lasten.svg", ["linie"], "140 185 520 175"),
+    "v4-linie-knoten": ("grafiken/stabelement/lasten.svg", ["linie", "linie_knoten"], "140 185 520 335"),
+    "v4-einzel": ("grafiken/stabelement/lasten.svg", ["einzel", "einzel_knoten"], "140 185 520 335"),
+    "v4-haengend": ("grafiken/stabelement/eigengewicht.svg", ["system", "modell", "knotenlasten"], "20 50 390 480"),
 }
 
 

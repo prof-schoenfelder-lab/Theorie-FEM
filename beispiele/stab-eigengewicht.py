@@ -167,47 +167,39 @@ def _(A1, GRUEN, kraft, n, np, plt, typ):
 
 
 @app.cell
-def _(BLAU, KOMMA, L, Nex, ROT, fem, n, plt, typ, uex, xf):
+def _(A, BLAU, KOMMA, Nex, ROT, fem, n, plt, typ, uex, xf):
     k = 1 if typ.value == "linear" else 2
     Le, qsys, p, lager, verlauf = fem(n.value, k)
     xs, us, Ns, Ss = verlauf()
+    # Spannung sigma = N/A: exakt stetig, FEM je Element konstant (linear) bzw. linear (quadratisch), mit Sprüngen
+    sigex = Nex / A(xf)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12, 3.8))
     ax1.plot(xf, uex, color=BLAU, lw=2, label="exakt")
     for _i, (_x, _u) in enumerate(zip(xs, us)):
         ax1.plot(_x, _u, color=ROT, lw=1.6, label="FEM" if _i == 0 else None)
     ax1.plot([i * Le / k for i in range(len(p))], p, "o", color=ROT, ms=4)
-    ax1.set_xlabel("$x$ in mm"); ax1.set_ylabel("$u$ in mm"); ax1.grid(alpha=0.3); ax1.legend(loc="upper left")
+    ax1.set_ylabel("$u$ in mm"); ax1.set_title("Verschiebung", fontsize=13); ax1.legend(loc="upper left")
 
     ax2.plot(xf, Nex, color=BLAU, lw=2, label="exakt")
     for _i, (_x, _N) in enumerate(zip(xs, Ns)):
         ax2.plot(_x, _N, color=ROT, lw=1.6, label="FEM" if _i == 0 else None)
-    ax2.set_xlabel("$x$ in mm"); ax2.set_ylabel("$N$ in N"); ax2.set_ylim(0, None)
-    ax2.grid(alpha=0.3); ax2.legend(loc="upper right")
-    for _ax in (ax1, ax2):
+    ax2.set_ylabel("$N$ in N"); ax2.set_ylim(0, None); ax2.set_title("Normalkraft", fontsize=13)
+    ax2.legend(loc="lower left")
+
+    ax3.plot(xf, sigex, color=BLAU, lw=2, label="exakt")
+    for _i, (_x, _s) in enumerate(zip(xs, Ss)):
+        ax3.plot(_x, _s, color=ROT, lw=1.6, label="FEM" if _i == 0 else None)
+    for _i in range(len(xs) - 1):                       # Sprung am Elementrand gepunktet
+        ax3.plot([xs[_i][-1]] * 2, [Ss[_i][-1], Ss[_i + 1][0]], color=ROT, lw=0.8, ls=":")
+    ax3.set_ylabel(r"$\sigma$ in MPa"); ax3.set_ylim(0, None); ax3.set_title("Spannung", fontsize=13)
+    ax3.legend(loc="upper left")
+    for _ax in (ax1, ax2, ax3):
+        _ax.set_xlabel("$x$ in mm"); _ax.grid(alpha=0.3)
         _ax.xaxis.set_major_formatter(KOMMA); _ax.yaxis.set_major_formatter(KOMMA)
     fig.tight_layout()
     fig
-    return Ss, k, lager, p, qsys, xs
-
-
-@app.cell
-def _(A, BLAU, KOMMA, Nex, ROT, Ss, plt, xf, xs):
-    # Spannung sigma = N/A: exakt stetig, FEM je Element konstant (linear) bzw. linear (quadratisch), mit Sprüngen
-    sigex = Nex / A(xf)
-    figs, axs = plt.subplots(figsize=(10, 3.8))
-    axs.plot(xf, sigex, color=BLAU, lw=2, label="exakt")
-    for _i, (_x, _s) in enumerate(zip(xs, Ss)):
-        axs.plot(_x, _s, color=ROT, lw=1.6, label="FEM" if _i == 0 else None)
-    for _i in range(len(xs) - 1):                       # Sprung am Elementrand gestrichelt
-        axs.plot([xs[_i][-1]] * 2, [Ss[_i][-1], Ss[_i + 1][0]], color=ROT, lw=0.8, ls=":")
-    axs.set_xlabel("$x$ in mm"); axs.set_ylabel(r"$\sigma$ in MPa"); axs.set_ylim(0, None)
-    axs.set_title("Spannung über den Stab", fontsize=14)
-    axs.grid(alpha=0.3); axs.legend(loc="upper left")
-    axs.xaxis.set_major_formatter(KOMMA); axs.yaxis.set_major_formatter(KOMMA)
-    figs.tight_layout()
-    figs
-    return (sigex,)
+    return Ss, k, lager, p, qsys, sigex
 
 
 @app.cell
