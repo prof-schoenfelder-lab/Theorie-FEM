@@ -283,7 +283,7 @@ Kq // MatrixForm
 ```
 :::
 
-::: {.schritt zeige="element dof formfkt"}
+::: {.schritt zeige="element_alin formfkt"}
 ### Linearer Querschnitt
 
 Mit $A^e(x^e)$ von oben bleibt der Querschnitt im Integral, zusammen mit $x^{e\,2}$ aus den Ableitungen. Das Ergebnis
@@ -450,6 +450,16 @@ $$
 Am Stabende: $u(L) = 1{,}4300\,\text{mm}$ ($-0{,}49\,\%$) und $\sigma(L) = 204{,}5\,\text{MPa}$ ($-18\,\%$). Zwischen
 den Elementen **springt** die Spannung: Die Verschiebung ist stetig, ihre Ableitung nicht.
 
+::: {.vertiefung titel="Ausführlicher: Spannungssprünge in FE-Programmen"}
+Die Sprünge hat jedes FE-Programm. In ANSYS sieht man sie meist nicht: Standardmäßig wird die Spannung als
+**gemittelte Knotenlösung** („averaged“) dargestellt. An einem Knoten zwischen zwei Elementen gibt es zwei Werte,
+das Programm nimmt ihren Mittelwert. Das Bild wird glatter, die Lösung aber **verschmiert**. Wählt man die
+Elementlösung bzw. die ungemittelte Darstellung („unaveraged“), erscheinen die Sprünge. Sie sind kein Fehler, sondern
+ein Maß für die Güte des Netzes: Große Sprünge heißen, dass das Netz dort zu grob ist. Beim linearen Element ist die
+Spannung in der **Elementmitte** am genauesten (beim hängenden Stab mit konstantem $EA$ sogar exakt), der
+gemittelte Knotenwert dagegen nicht. Wer Spannungswerte braucht, schaut deshalb auch auf die ungemittelte Lösung.
+:::
+
 ::: {.links}
 ```mathematica
 dlsg = DSolve[{D[Em Ax D[u[x], x], x] == 0, u[0] == 0, (Em Ax D[u[x], x] /. x -> L) == F} /. data, u[x], x];
@@ -532,8 +542,10 @@ $\mathbf{q}^*_{sys}$ nennen. Was ist mit
 - einer **Einzelkraft zwischen zwei Knoten** und
 - einer **Linienlast**, etwa dem Eigengewicht $q(x) = \rho\,g\,A(x)$?
 
-Einen Knoten unter jede Last zu setzen, geht bei der Einzelkraft, bei der Linienlast nicht. Der Weg führt wieder
-über die **Energie**: die Arbeit der Last im Element.
+Kräfte kann die FEM nur **an Knoten** aufnehmen, nur dort gibt es Freiheitsgrade. Einen Knoten unter die Last zu
+setzen, geht bei der Einzelkraft (das Netz ändert sich), bei der Linienlast nicht. Ein FE-Programm wie ANSYS
+erledigt das im Hintergrund: Eine Last auf eine Fläche oder Linie wird auf deren Knoten umgerechnet, bei jedem neuen
+Netz neu. Wie das geht, sehen wir jetzt. Der Weg führt wieder über die **Energie**: die Arbeit der Last im Element.
 :::
 
 ::: {.schritt zeige="einzel"}
@@ -643,7 +655,12 @@ $$
 $$
 
 Der Mittelknoten bekommt **zwei Drittel** der Last, die Endknoten je ein Sechstel. Die Lasten werden also nicht
-einfach gleichmäßig verteilt, sondern nach den Ansatzfunktionen.
+einfach gleichmäßig verteilt, sondern nach den Ansatzfunktionen: Jeder Knoten bekommt die Fläche unter seiner
+Ansatzfunktion, $\int N_3^e\,\mathrm{d}x^e = \tfrac23 L^e$, $\int N_1^e\,\mathrm{d}x^e = \int N_2^e\,\mathrm{d}x^e = \tfrac16 L^e$.
+
+Anschaulich: Der Mittelknoten hat auf **beiden** Seiten Material des Elements, die Endknoten nur auf einer. Im
+System kommt an jedem Endknoten das Sechstel des Nachbarelements dazu, dort steht dann $\tfrac16 + \tfrac16 = \tfrac13$
+der Elementlast.
 
 ```mathematica
 qeq = Integrate[Nq q0,
@@ -654,12 +671,15 @@ qeq = Integrate[Nq q0,
 ::: {.schritt zeige="system"}
 ### Die Elementlasten im System
 
-Die äußere Energie des Systems ist die Arbeit der Knotenkräfte plus die Arbeit in allen Elementen. Mit
-$\mathbf{p}^e = \boldsymbol{\Lambda}^e\mathbf{p}_{sys}$:
+Die äußere Energie des Systems ist die Arbeit der Knotenkräfte plus die Arbeit in allen Elementen. Die
+Elementfreiheitsgrade kommen aus den Systemfreiheitsgraden, $\mathbf{p}^e = \boldsymbol{\Lambda}^e\mathbf{p}_{sys}$,
+also transponiert $\mathbf{p}^{e\mathsf{T}} = \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{e\mathsf{T}}$ (Reihenfolge
+umgekehrt). Eingesetzt steht in jedem Summanden vorn $\mathbf{p}_{sys}^\mathsf{T}$, das wir ausklammern:
 
 $$
 \begin{aligned}
 \Pi_a &= -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} - \sum_e \mathbf{p}^{e\mathsf{T}}\mathbf{q}^e \\
+&= -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} - \sum_e \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e \\
 &= -\mathbf{p}_{sys}^\mathsf{T}\Big(\mathbf{q}^*_{sys}
 + \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e\Big) \\
 &= -\mathbf{p}_{sys}^\mathsf{T}\,\mathbf{q}_{sys}
@@ -715,8 +735,10 @@ Diesmal rechnen wir **ohne Zahlen**, nur mit Symbolen.
 nel = 2;
 datafe = {Subscript[L, 1] -> L/2,
    Subscript[A, 1] -> A, Subscript[Em, 1] -> Em,
+   Subscript[q0, 1] -> q0,
    Subscript[L, 2] -> L/2,
-   Subscript[A, 2] -> A, Subscript[Em, 2] -> Em};
+   Subscript[A, 2] -> A, Subscript[Em, 2] -> Em,
+   Subscript[q0, 2] -> q0};
 Ke = Integrate[Subscript[Em, e]
      Subscript[A, e] Transpose[{dNe}] . {dNe},
     {Subscript[x, e], 0, Subscript[L, e]}];
@@ -747,7 +769,12 @@ $$
 
 Am inneren Knoten treffen sich zwei Elemente, dort addieren sich ihre Anteile.
 
+Im Code ist die Linienlast eine Elementgröße wie $A^e$ und $L^e$: `Subscript[q0, e]` steht in `datafe`, der
+Elementlastvektor wird allgemein integriert und erst beim Zusammenbau mit den Werten jedes Elements belegt.
+
 ```mathematica
+qe = Integrate[Ne Subscript[q0, e],
+   {Subscript[x, e], 0, Subscript[L, e]}]
 qsys = {q1, 0, 0} + Sum[Transpose[
        Subscript[Λ, e]] . qe, {e, nel}] /.
     datafe

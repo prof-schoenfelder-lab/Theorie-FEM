@@ -203,6 +203,32 @@ def _(A, BLAU, KOMMA, Nex, ROT, fem, n, plt, typ, uex, xf):
 
 
 @app.cell
+def _(mo):
+    mo.vstack([
+        mo.md(r"""
+    > **Zum Ausprobieren:** Stellen Sie quadratische Elemente ein. Warum sieht die Normalkraft $N(x)$ so „komisch“
+    > aus? Und was ändert sich, wenn Sie $F = 0$ einstellen und dann $F$ langsam erhöhen?
+    """),
+        mo.accordion({
+            "Warum sieht N(x) mit quadratischen Elementen komisch aus?": mo.md(r"""
+    Die FEM rechnet $N^h = E\,A(x)\,u^{h\prime}$ aus der Näherung. $u^{h\prime}$ ist im quadratischen Element linear,
+    $A(x)$ auch: $N^h$ ist das Produkt zweier Geraden, also eine Parabel, und springt an den Elementgrenzen. Das
+    Gleichgewicht $N' = -q$ erfüllt die FEM nicht an jeder Stelle, sondern nur im Mittel über das Element (über die
+    Energie). Die Verschiebung ist deshalb viel genauer als $N$ und $\sigma$, die aus ihrer Ableitung kommen.
+    """),
+            "Was macht die Kraft F?": mo.md(r"""
+    Mit $F = 0$ trägt der Stab nur sein Gewicht: $N$ fällt nach unten auf null, die Spannung bleibt klein. Mit
+    großem $F$ überwiegt die Einzelkraft, $N$ ändert sich wenig, und weil der Querschnitt nach unten kleiner wird, wächst die
+    Spannung nach unten stark an. Dazwischen kann die Spannung durch ein **Minimum** laufen. Je nach $F$ ändert sich
+    also nicht nur die Größe, sondern der **Charakter** der Lösung, und damit, wo die Elemente gut oder schlecht
+    passen.
+    """),
+        }),
+    ])
+    return
+
+
+@app.cell
 def _(Nex, Ss, k, lager, mo, n, p, qsys, sigex, uex):
     fu = (p[-1] - uex[-1]) / uex[-1] * 100
     fs = (Ss[-1][-1] - sigex[-1]) / sigex[-1] * 100

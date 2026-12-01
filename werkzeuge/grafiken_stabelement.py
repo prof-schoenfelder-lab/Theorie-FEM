@@ -213,6 +213,23 @@ def quadratisch():
     e.append(mass(xa, y + 22, xb, y + 22, "L^e", abstand=-30))
     e.append(_x_achse(xa, y, "x^e", laenge=110))
 
+    # dasselbe Element mit linear veränderlichem Querschnitt (Schritt „Linearer Querschnitt“), mit eigenen Freiheitsgraden
+    s, a2, a1 = 0.5, 64, 28
+    e = abb.ebene("element_alin", "Element mit linearem Querschnitt")
+    e.append(polylinie([(xa, y - s * a2), (xb, y - s * a1), (xb, y + s * a1), (xa, y + s * a2)], GRAU, 1.0,
+                       FARBE["bauteil"], schliessen=True))
+    e.append(linie(xa, y, xb, y, "#555555", 2.2))
+    for xx in (xa, xm, xb):
+        e.append(kreis(xx, y, 4.6))
+    e.append(text(xa - 12, y + s * a2 - 6, "A_2^e", GR, anker="end"))
+    e.append(text(xb + 12, y + s * a1 + 8, "A_1^e", GR, anker="start"))
+    e.append(text(xm + 110, y - s * (a1 + a2) / 2 - 34, "E^e, A^e(x^e)", GR))
+    e.append(mass(xa, y + s * a2, xb, y + s * a2, "L^e", abstand=-28))
+    e.append(_x_achse(xa, y, "x^e", laenge=110))
+    e.append(_dof(xa, y, "p_2^e", s * a2, laenge=50))
+    e.append(_dof(xm, y, "p_3^e", s * (a1 + a2) / 2, laenge=50))
+    e.append(_dof(xb, y, "p_1^e", s * a1, laenge=50))
+
     e = abb.ebene("dof", "Elementfreiheitsgrade")
     e.append(_dof(xa, y, "p_2^e", 22, laenge=50))
     e.append(_dof(xm, y, "p_3^e", 22, laenge=50))
@@ -406,7 +423,7 @@ def lasten():
     e.append(kreis(xa, ye, 4.6))
     e.append(kreis(xb, ye, 4.6))
     e.append(_x_achse(xa, ye, "x^e", laenge=66))
-    e.append(_kraft(xa + 2 / 3 * le - 76, xa + 2 / 3 * le, ye, "F", 20))
+    e.append(_kraft(xa + 2 / 3 * le, xa + 2 / 3 * le + 76, ye, "F", 20))   # beginnt am Angriffspunkt x_F
     e.append(linie(xa + 2 / 3 * le, ye + 20, xa + 2 / 3 * le, ye + 48, GR, 0.8))
     e.append(mass(xa, ye + 40, xa + 2 / 3 * le, ye + 40, "x_F = [2/3] L^e", abstand=0, hilfslinien=False))
     e.append(mass(xa, ye + 20, xb, ye + 20, "L^e", abstand=-56))
