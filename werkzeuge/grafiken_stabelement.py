@@ -12,8 +12,8 @@ from grafiken_ritz import _bruch, _loese
 from grafiken_stab import (EX, FE, GR, GRAU, KO, LAST, A, A0, A1, E, F, L, _dof, _element_kasten, _fx, _klammer,
                            _kraft, _matrix, _x_achse, u_exakt)
 from nlzeichnen import Diagramm, flaeche, notiz, wandgelenk
-from tmzeichnen import (FARBE, Abbildung, bruch, f, freiheitsgrad, kraft, kreis, laengslast, lastverlauf, linie,
-                        loslager, mass, nummer, pfeil, polylinie, text)
+from tmzeichnen import (FARBE, Abbildung, bruch, einspannung, f, freiheitsgrad, kraft, kreis, laengslast, lastverlauf,
+                        linie, loslager, mass, nummer, pfeil, polylinie, text)
 
 ZIEL = Path(__file__).resolve().parent.parent / "grafiken" / "stabelement"
 ROTF = FARBE["nichtlinear"]
@@ -462,6 +462,51 @@ def lasten():
     e.append(bruch(xb + 42, yk - 44, "q_0 L^e", "2", LAST, 20))
     e.append(notiz((xa + xb) / 2, yk + 50, ["je die Hälfte an jeden Knoten"], "#444444", 15, anker="middle"))
 
+    # linear veränderliche Linienlast: allgemein und als Dreieck
+    def _element(yy):
+        return [_element_kasten(xa, xb, yy, 20), kreis(xa, yy, 4.6), kreis(xb, yy, 4.6)]
+
+    e = abb.ebene("linie_lin", "Linear veränderliche Linienlast")
+    e.extend(_element(ye))
+    e.append(laengslast((xa, ye), (xb, ye), n=8))
+    e.append(lastverlauf((xa, ye), (xb, ye), 16, 44, (0, -1), abstand=26, label=""))
+    e.append(text(xa - 10, ye - 26 - 16, "q_{x2}^e", LAST, anker="end"))
+    e.append(text(xb + 12, ye - 26 - 44, "q_{x1}^e", LAST, anker="start"))
+    e.append(_x_achse(xa, ye + 34, "x^e", laenge=90))
+    e.append(linie(xa, ye + 20, xa, ye + 40, GR, 0.8))
+    e.append(mass(xa, ye + 20, xb, ye + 20, "L^e", abstand=-56))
+
+    e = abb.ebene("linie_lin_knoten", "Ersatzlasten der linearen Linienlast")
+    e.extend(_element(yk))
+    e.append(pfeil(xa - 80, yk, xa - 4, yk, LAST, 3.0, (18, 11)))
+    e.append(bruch(xa - 6, yk - 44, "L^e", "6", LAST, 19, rechts="(q_{x1}^e + 2 q_{x2}^e)", anker="end"))
+    e.append(pfeil(xb + 4, yk, xb + 80, yk, LAST, 3.0, (18, 11)))
+    e.append(bruch(xb + 6, yk - 44, "L^e", "6", LAST, 19, rechts="(2 q_{x1}^e + q_{x2}^e)", anker="start"))
+    e.append(notiz((xa + xb) / 2, yk + 50, ["die schwerere Seite bekommt mehr"], "#444444", 15, anker="middle"))
+
+    e = abb.ebene("dreieck", "Dreieckslast")
+    e.extend(_element(ye))
+    e.append(laengslast((xa, ye), (xb, ye), n=8))
+    e.append(lastverlauf((xa, ye), (xb, ye), 0, 50, (0, -1), abstand=26, label=""))
+    e.append(text(xb + 12, ye - 26 - 50, "q_0", LAST, anker="start"))
+    e.append(_x_achse(xa, ye + 34, "x^e", laenge=90))
+    e.append(linie(xa, ye + 20, xa, ye + 40, GR, 0.8))
+    e.append(mass(xa, ye + 20, xb, ye + 20, "L^e", abstand=-56))
+    xr = xa + 2 / 3 * le
+    e.append(linie(xr, ye - 120, xr, ye + 20, GRAU, 1.0, "5 3"))
+    e.append(pfeil(xr - 2, ye - 120, xr + 74, ye - 120, LAST, 2.2, (14, 9)))
+    e.append(bruch(xr + 84, ye - 120, "q_0 L^e", "2", LAST, 17, anker="start"))
+    e.append(notiz(xr - 8, ye - 128, ["Resultierende bei 2/3 L^e"], "#444444", 14, anker="end"))
+
+    e = abb.ebene("dreieck_knoten", "Ersatzlasten der Dreieckslast")
+    e.extend(_element(yk))
+    e.append(pfeil(xa - 80, yk, xa - 4, yk, LAST, 3.0, (18, 11)))
+    e.append(bruch(xa - 42, yk - 44, "q_0 L^e", "6", LAST, 20))
+    e.append(pfeil(xb + 4, yk, xb + 80, yk, LAST, 3.0, (18, 11)))
+    e.append(bruch(xb + 42, yk - 44, "q_0 L^e", "3", LAST, 20))
+    e.append(notiz((xa + xb) / 2, yk + 50, ["wie die Einzelkraft q_0 L^e / 2 bei 2/3 L^e"], "#444444", 15,
+                   anker="middle"))
+
     e = abb.ebene("quad", "Quadratisches Element unter Linienlast")
     e.append(_element_kasten(xa, xb, yk, 20))
     xm = (xa + xb) / 2
@@ -476,6 +521,81 @@ def lasten():
     e.append(notiz(xm, yk + 96, ["Summe = q_0 L^e, Verteilung nach den Ansatzfunktionen"], "#444444", 15,
                    anker="middle"))
     return abb.speichern(ZIEL / "lasten.svg")
+
+
+# ---------------------------------------------------------------- 4b Elementlasten im System: Dreieckslast
+def system_linienlast():
+    """Kragstab mit Dreieckslast q(x) = q0 x/L, zwei lineare Elemente (EA konstant)."""
+    abb = Abbildung(800, 640, "Elementlasten im System")
+    x0, lp = 110, 500
+    x1, xm = x0 + lp, x0 + lp / 2
+    qh = 46                                         # q0 in px
+
+    y = 90
+    e = abb.ebene("system", "System")
+    e.append(f'<rect x="{x0}" y="{y - 8}" width="{lp}" height="16" fill="{FARBE["bauteil"]}" stroke="#000" '
+             f'stroke-width="1.25"/>')
+    e.append(einspannung(x0, y, 56))
+    e.append(laengslast((x0, y), (x1, y), n=9))
+    e.append(lastverlauf((x0, y), (x1, y), 0, qh, (0, -1), abstand=16))
+    e.append(text(x1 + 12, y - 16 - qh, "q_0", LAST, anker="start"))
+    e.append(text(x0 + 0.42 * lp, y - 16 - 0.42 * qh - 18, "q(x) = q_0 x / L", LAST, 18, anker="end"))
+    e.append(_x_achse(x0, y + 30, "x", laenge=56))
+    e.append(mass(x0, y + 8, x1, y + 8, "L", abstand=-44))
+    e.append(text(x1 + 16, y + 6, "EA = konst.", "#000000", 16, anker="start"))
+
+    y2 = 215
+    e = abb.ebene("modell", "Zwei lineare Elemente")
+    e.append(f'<rect x="{x0}" y="{y2 - 8}" width="{lp}" height="16" fill="{FARBE["bauteil"]}" stroke="#000" '
+             f'stroke-width="1.25"/>')
+    e.append(einspannung(x0, y2, 56))
+    e.append(linie(xm, y2 - 16, xm, y2 + 16, FE, 1.6))
+    for xx in (x0, xm, x1):
+        e.append(_knoten(xx, y2))
+    e.append(nummer((x0 + xm) / 2, y2 - 34, 1, r=11))
+    e.append(nummer((xm + x1) / 2, y2 - 34, 2, r=11))
+    e.append(text(x0 + 8, y2 + 40, "p_1 = [0]", GR, 19, anker="start"))
+    e.append(_dof(xm, y2, "p_2", 8, laenge=42))
+    e.append(_dof(x1, y2, "p_3", 8, laenge=42))
+
+    # getrennte Elemente mit ihren Lasten und Ersatzlasten
+    ye, le, luecke = 395, 230, 170
+    xs = [x0 - 40, x0 - 40 + le + luecke]
+    werte = [((0, qh / 2), ("q_0 L", "24"), ("q_0 L", "12")), ((qh / 2, qh), ("q_0 L", "6"), ("5 q_0 L", "24"))]
+    e = abb.ebene("verbindung", "Verbindung Element – System")
+    for i, xa in enumerate(xs):
+        for k in range(2):
+            ziel = [x0, xm, x1][i + k]
+            e.append(linie(xa + k * le, ye - 20, ziel, y2 + 20, GRAU, 0.9, "4 3"))
+    e = abb.ebene("elemente", "Elemente mit Elementlasten")
+    for i, (xa, ((w0, w1), links, rechts)) in enumerate(zip(xs, werte)):
+        n, xb = i + 1, xa + le
+        e.append(_element_kasten(xa, xb, ye, 16))
+        e.append(kreis(xa, ye, 4.6))
+        e.append(kreis(xb, ye, 4.6))
+        e.append(lastverlauf((xa, ye), (xb, ye), w0, w1, (0, -1), abstand=22))
+        e.append(nummer((xa + xb) / 2, ye - 22 - w1 - 26, n, r=11))
+        e.append(_dof(xa, ye + 52, f"p_2^{{({n})}}", -36, laenge=40))
+        e.append(_dof(xb, ye + 52, f"p_1^{{({n})}}", -36, laenge=40))
+        e.append(pfeil(xa - 66, ye, xa - 4, ye, LAST, 3.0, (16, 10)))
+        e.append(bruch(xa - 36, ye - 40, *links, LAST, 17))
+        e.append(pfeil(xb + 4, ye, xb + 66, ye, LAST, 3.0, (16, 10)))
+        e.append(bruch(xb + 36, ye - 40, *rechts, LAST, 17))
+
+
+    # zusammengebaute Knotenlasten
+    yk = 585
+    e = abb.ebene("knotenlasten", "Systemlastvektor")
+    e.append(f'<rect x="{x0}" y="{yk - 8}" width="{lp}" height="16" fill="{FARBE["bauteil"]}" stroke="#000" '
+             f'stroke-width="1.25"/>')
+    e.append(einspannung(x0, yk, 56))
+    for xx in (x0, xm, x1):
+        e.append(_knoten(xx, yk))
+    for xx, z, nn in ((xm, "6 q_0 L", "24"), (x1, "5 q_0 L", "24")):
+        e.append(pfeil(xx + 4, yk, xx + 70, yk, LAST, 3.0, (16, 10)))
+        e.append(bruch(xx + 38, yk - 40, z, nn, LAST, 17))
+    e.append(bruch(x0 + 14, yk - 40, "q_0 L", "24", LAST, 17, links="q_1 +", anker="start"))
+    return abb.speichern(ZIEL / "system-linienlast.svg")
 
 
 # ---------------------------------------------------------------- 5 Hängender Stab unter Eigengewicht
@@ -780,6 +900,7 @@ def aufgabe_eigenlast_fe():
 
 if __name__ == "__main__":
     for fn in (einstieg, element_linear, quadratisch, konisch_quadratisch, ergebnis_quadratisch, lasten,
+               system_linienlast,
                eigengewicht, zusammenfassung, element_quadratisch_hinweis, aufgabe_konisch_quadratisch_fe,
                aufgabe_haengend_fe, aufgabe_eigenlast_fe):
         print(fn())

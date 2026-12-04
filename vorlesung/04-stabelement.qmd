@@ -622,16 +622,41 @@ Jeder Knoten bekommt die Hälfte der Gesamtlast $q_0L^e$, wie man es auch ohne R
 qe = Integrate[Ne q0,
    {Subscript[x, e], 0, Subscript[L, e]}]
 ```
+:::
 
-::: {.vertiefung titel="Ausführlicher: linear veränderliche Linienlast"}
-Ändert sich die Last linear von $q_{x2}^e$ (links) nach $q_{x1}^e$ (rechts), etwa beim Eigengewicht eines
-konischen Stabes, ergibt dasselbe Integral
+::: {.schritt zeige="linie_lin linie_lin_knoten"}
+### Linear veränderliche Linienlast
+
+Beim Eigengewicht eines konischen Stabes ändert sich die Last im Element linear, von $q_{x2}^e$ am linken Knoten
+nach $q_{x1}^e$ am rechten. Der Verlauf ist eine Gerade durch zwei Werte, also derselbe Ansatz wie für $u^e$:
+
+$$
+q(x^e) = q_{x2}^e\Big(1 - \frac{x^e}{L^e}\Big) + q_{x1}^e\,\frac{x^e}{L^e}
+$$
+
+Mit $\xi = x^e/L^e$ und $\mathrm{d}x^e = L^e\,\mathrm{d}\xi$ wird jede Zeile ein Integral über einfache Polynome,
+$\int_0^1 \xi^2\,\mathrm{d}\xi = \int_0^1 (1-\xi)^2\,\mathrm{d}\xi = \tfrac13$ und
+$\int_0^1 \xi\,(1-\xi)\,\mathrm{d}\xi = \tfrac16$:
+
+$$
+\begin{aligned}
+q_1^e &= \int_0^{L^e} N_1^e\,q\,\mathrm{d}x^e \\
+&= L^e\!\int_0^1 \xi\,\big(q_{x2}^e(1-\xi) + q_{x1}^e\,\xi\big)\,\mathrm{d}\xi \\
+&= L^e\Big(\frac{q_{x2}^e}{6} + \frac{q_{x1}^e}{3}\Big) \\
+q_2^e &= \int_0^{L^e} N_2^e\,q\,\mathrm{d}x^e \\
+&= L^e\!\int_0^1 (1-\xi)\,\big(q_{x2}^e(1-\xi) + q_{x1}^e\,\xi\big)\,\mathrm{d}\xi \\
+&= L^e\Big(\frac{q_{x2}^e}{3} + \frac{q_{x1}^e}{6}\Big)
+\end{aligned}
+$$
+
+Zusammen:
 
 $$
 \mathbf{q}^e = \frac{L^e}{6}\begin{pmatrix} 2q_{x1}^e + q_{x2}^e \\ q_{x1}^e + 2q_{x2}^e \end{pmatrix}
 $$
 
-Der Knoten auf der schwereren Seite bekommt mehr.
+Die Summe ist $\tfrac12(q_{x1}^e + q_{x2}^e)\,L^e$, die Fläche des Trapezes. Der Knoten auf der schwereren Seite
+bekommt mehr. Mit $q_{x1}^e = q_{x2}^e = q_0$ kommt wieder $\tfrac{q_0L^e}{2}(1, 1)^\mathsf{T}$ heraus.
 
 ```mathematica
 qx = Subscript[qx2, e] + (Subscript[qx1, e] -
@@ -642,6 +667,27 @@ qelin = Integrate[Ne qx,
    Factor
 ```
 :::
+
+::: {.schritt zeige="dreieck dreieck_knoten"}
+### Beispiel: Dreieckslast
+
+Die Last steigt von $0$ am linken Knoten auf $q_0$ am rechten: $q_{x2}^e = 0$, $q_{x1}^e = q_0$. Eingesetzt:
+
+$$
+\mathbf{q}^e = \frac{L^e}{6}\begin{pmatrix} 2q_0 + 0 \\ q_0 + 0 \end{pmatrix}
+= \frac{q_0L^e}{6}\begin{pmatrix} 2 \\ 1 \end{pmatrix}
+$$
+
+Der rechte Knoten bekommt $\tfrac{q_0L^e}{3}$, der linke $\tfrac{q_0L^e}{6}$. Zur Kontrolle: Die Gesamtlast
+$\tfrac12 q_0L^e$ greift im Schwerpunkt des Dreiecks an, bei $\tfrac23 L^e$. Eine Einzelkraft dort ergäbe nach dem
+Hebelgesetz $\tfrac23 \cdot \tfrac12 q_0 L^e = \tfrac13 q_0 L^e$ rechts und $\tfrac16 q_0L^e$ links, also dasselbe.
+Beim linearen Element gilt das immer, weil $u^e$ linear ist: Es zählt nur, wie groß die Last ist und wo sie
+resultiert.
+
+```mathematica
+qelin /. {Subscript[qx2, e] -> 0,
+   Subscript[qx1, e] -> q0}
+```
 :::
 
 ::: {.schritt zeige="linie quad"}
@@ -668,12 +714,65 @@ qeq = Integrate[Nq q0,
 ```
 :::
 
-::: {.schritt zeige="system"}
-### Die Elementlasten im System
+::::
+
+## Die Elementlasten im System
+
+:::: {.scrolly svg="../grafiken/stabelement/system-linienlast.svg"}
+
+::: {.schritt zeige="system modell"}
+### Beispiel: Dreieckslast auf zwei Elementen
+
+Wie kommen die Elementlastvektoren in das Gleichungssystem? Wir gehen die Herleitung allgemein durch und rechnen
+jeden Schritt an einem Beispiel mit.
+
+Ein Stab mit konstantem $EA$ ist links eingespannt. Die Linienlast steigt linear von $0$ auf $q_0$,
+$q(x) = q_0\,x/L$. Zwei lineare Elemente der Länge $L/2$, drei Knoten, $p_1 = 0$ am Lager. Die Inzidenzmatrizen
+kennen wir aus Vorlesung 3 (rechts $p_1^e$, links $p_2^e$):
+
+$$
+\boldsymbol{\Lambda}^{(1)} = \begin{pmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \end{pmatrix}, \qquad
+\boldsymbol{\Lambda}^{(2)} = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}
+$$
+:::
+
+::: {.schritt zeige="system modell elemente"}
+### Die Elementlastvektoren
+
+In jedem Element ist die Last linear. Die Werte an den Elementknoten lesen wir ab:
+
+| | $q_{x2}^e$ (links) | $q_{x1}^e$ (rechts) |
+|:--|:-:|:-:|
+| Element 1 | $0$ | $\tfrac12 q_0$ |
+| Element 2 | $\tfrac12 q_0$ | $q_0$ |
+
+Eingesetzt in $\mathbf{q}^e = \frac{L^e}{6}\big(2q_{x1}^e + q_{x2}^e,\ q_{x1}^e + 2q_{x2}^e\big)^\mathsf{T}$ mit
+$L^e = L/2$:
+
+$$
+\mathbf{q}^{(1)} = \frac{q_0L}{24}\begin{pmatrix} 2 \\ 1 \end{pmatrix}, \qquad
+\mathbf{q}^{(2)} = \frac{q_0L}{24}\begin{pmatrix} 5 \\ 4 \end{pmatrix}
+$$
+
+Zusammen $\tfrac{12}{24}\,q_0L = \tfrac12 q_0L$, die ganze Last. Element 2 trägt dreimal so viel wie Element 1.
+
+```mathematica
+nel = 2;
+datafe = {Subscript[L, 1] -> L/2,
+   Subscript[qx2, 1] -> 0,
+   Subscript[qx1, 1] -> q0/2,
+   Subscript[L, 2] -> L/2,
+   Subscript[qx2, 2] -> q0/2,
+   Subscript[qx1, 2] -> q0};
+Table[qelin, {e, nel}] /. datafe
+```
+:::
+
+::: {.schritt zeige="system modell elemente"}
+### Die Arbeit aller Lasten
 
 Bisher war die äußere Energie nur die Arbeit der Knotenkräfte, $\Pi_a = -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys}$.
-Jetzt kommt in **jedem Element** die Arbeit seiner Lasten dazu, $\Pi_a^e = -\mathbf{p}^{e\mathsf{T}}\mathbf{q}^e$. Alle
-Elemente zusammen ergeben die Summe über $e$:
+Jetzt kommt in **jedem Element** die Arbeit seiner Lasten dazu, $\Pi_a^e = -\mathbf{p}^{e\mathsf{T}}\mathbf{q}^e$:
 
 $$
 \begin{aligned}
@@ -681,6 +780,21 @@ $$
 &= -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} - \sum_e \mathbf{p}^{e\mathsf{T}}\mathbf{q}^e
 \end{aligned}
 $$
+
+Im Beispiel greift an den Knoten nur die Lagerkraft $q_1$ an, $\mathbf{q}^*_{sys} = (q_1, 0, 0)^\mathsf{T}$. Die
+Summe hat zwei Summanden:
+
+$$
+\Pi_a = -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys}
+- \mathbf{p}^{(1)\mathsf{T}}\mathbf{q}^{(1)} - \mathbf{p}^{(2)\mathsf{T}}\mathbf{q}^{(2)}
+$$
+
+Das Problem: Die Elementarbeit steht in den **Elementfreiheitsgraden** $\mathbf{p}^e$, die Knotenarbeit in den
+**Systemfreiheitsgraden** $\mathbf{p}_{sys}$. Zum Variieren brauchen wir alles in $\mathbf{p}_{sys}$.
+:::
+
+::: {.schritt zeige="system modell verbindung elemente"}
+### Elementfreiheitsgrade ersetzen
 
 Die Elementfreiheitsgrade kommen aus den Systemfreiheitsgraden. Transponiert kehrt sich die Reihenfolge um:
 
@@ -690,11 +804,25 @@ $$
 \mathbf{p}^{e\mathsf{T}} = \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{e\mathsf{T}}
 $$
 
-Eingesetzt:
+Im Beispiel für Element 1: Der rechte Knoten ist $p_2$, der linke $p_1$,
 
 $$
-\Pi_a = -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys} - \sum_e \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e
+\begin{aligned}
+\mathbf{p}^{(1)} &= \begin{pmatrix} p_2 \\ p_1 \end{pmatrix} = \boldsymbol{\Lambda}^{(1)}\mathbf{p}_{sys} \\
+\mathbf{p}^{(1)\mathsf{T}} &= (p_2,\ p_1) = \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{(1)\mathsf{T}}
+\end{aligned}
 $$
+
+Eingesetzt in die Energie:
+
+$$
+\Pi_a = -\mathbf{p}_{sys}^\mathsf{T}\mathbf{q}^*_{sys}
+- \sum_e \mathbf{p}_{sys}^\mathsf{T}\boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e
+$$
+:::
+
+::: {.schritt zeige="system modell verbindung elemente"}
+### $\mathbf{p}_{sys}^\mathsf{T}$ ausklammern
 
 $\mathbf{p}_{sys}^\mathsf{T}$ hängt nicht von $e$ ab und steht in jedem Summanden vorn. Ausgeklammert:
 
@@ -703,13 +831,64 @@ $$
 = -\mathbf{p}_{sys}^\mathsf{T}\,\mathbf{q}_{sys}
 $$
 
+Was macht $\boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e$? Es schreibt die beiden Einträge von $\mathbf{q}^e$ an die
+Stellen der Systemknoten des Elements, alle anderen Einträge sind null:
+
+$$
+\begin{aligned}
+\boldsymbol{\Lambda}^{(1)\mathsf{T}}\mathbf{q}^{(1)}
+&= \begin{pmatrix} 0 & 1 \\ 1 & 0 \\ 0 & 0 \end{pmatrix}\frac{q_0L}{24}\begin{pmatrix} 2 \\ 1 \end{pmatrix}
+= \frac{q_0L}{24}\begin{pmatrix} 1 \\ 2 \\ 0 \end{pmatrix} \\
+\boldsymbol{\Lambda}^{(2)\mathsf{T}}\mathbf{q}^{(2)}
+&= \begin{pmatrix} 0 & 0 \\ 0 & 1 \\ 1 & 0 \end{pmatrix}\frac{q_0L}{24}\begin{pmatrix} 5 \\ 4 \end{pmatrix}
+= \frac{q_0L}{24}\begin{pmatrix} 0 \\ 4 \\ 5 \end{pmatrix}
+\end{aligned}
+$$
+
+Der linke Elementknoten $p_2^{(1)}$ ist der Systemknoten $p_1$, sein Anteil landet in der ersten Zeile.
+:::
+
+::: {.schritt zeige="system modell elemente knotenlasten"}
+### Der Systemlastvektor
+
 Die Elementlasten werden **genau wie die Elementsteifigkeiten** über die Inzidenzmatrizen zusammengebaut:
 
 $$
-\mathbf{q}_{sys} = \mathbf{q}^*_{sys} + \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e
+\begin{aligned}
+\mathbf{q}_{sys} &= \mathbf{q}^*_{sys} + \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e \\
+&= \begin{pmatrix} q_1 \\ 0 \\ 0 \end{pmatrix}
++ \frac{q_0L}{24}\begin{pmatrix} 1 \\ 2 \\ 0 \end{pmatrix}
++ \frac{q_0L}{24}\begin{pmatrix} 0 \\ 4 \\ 5 \end{pmatrix} \\
+&= \begin{pmatrix} q_1 + \tfrac{1}{24}q_0L \\[1mm] \tfrac{6}{24}q_0L \\[1mm] \tfrac{5}{24}q_0L \end{pmatrix}
+\end{aligned}
 $$
 
-Danach geht alles weiter wie bisher: $\mathbf{K}_{sys}\,\mathbf{p}_{sys} = \mathbf{q}_{sys}$.
+Am inneren Knoten treffen sich zwei Elemente, dort **addieren** sich ihre Anteile. Danach geht alles weiter wie
+bisher, $\mathbf{K}_{sys}\,\mathbf{p}_{sys} = \mathbf{q}_{sys}$ mit $\mathbf{K}_{sys}$ aus zwei Elementen der Länge
+$L/2$:
+
+$$
+\begin{aligned}
+p_2 &= \frac{11\,q_0L^2}{48\,EA}, \qquad p_3 = \frac{q_0L^2}{3\,EA} \\
+q_1 &= -\frac{q_0L}{2}
+\end{aligned}
+$$
+
+Die Lagerkraft trägt die ganze Last. Die exakte Lösung $u(x) = \frac{q_0}{6EAL}\,(3L^2x - x^3)$ hat an den Knoten
+genau diese Werte: Auch mit linear veränderlicher Last sind die Knoten exakt.
+
+```mathematica
+psys = {p1, p2, p3};
+Subscript[Λ, 1] = {{0, 1, 0}, {1, 0, 0}};
+Subscript[Λ, 2] = {{0, 0, 1}, {0, 1, 0}};
+qsys = {q1, 0, 0} + Sum[Transpose[
+       Subscript[Λ, e]] . qelin, {e, nel}] /.
+    datafe
+Ksys = 2 EA/L {{1, -1, 0}, {-1, 2, -1},
+    {0, -1, 1}};
+Solve[Thread[Ksys . psys == qsys] /. p1 -> 0,
+  {q1, p2, p3}]
+```
 :::
 
 ::::
