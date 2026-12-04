@@ -60,16 +60,19 @@ werden über die Arbeit auf die Knoten des Elements verteilt und dann wie die St
     #kasten[$ Ks ps = qs $]
   ])
 
-#schritt(5, [Beispiel: hängender Stab, zwei lineare Elemente], verhaeltnis: (0.5fr, 1.4fr),
-  bild("bilder/v4-haengend.svg", breite: 78%),
+#schritt(5, [Beispiel: Dreieckslast, zwei lineare Elemente], verhaeltnis: (0.75fr, 1.4fr),
+  bild("bilder/v4-dreieck-system.svg", breite: 100%),
   [
-    Eigengewicht $q_0$, $E A$ konstant, $L^e = L \/ 2$, Knoten von oben; unten ist $p_1^e$, oben $p_2^e$:
-    $ vq^e = (q_0 L) / 4 mat(1; 1), quad Lam^((1)) = mat(0, 1, 0; 1, 0, 0), quad Lam^((2)) = mat(0, 0, 1; 0, 1, 0) $
+    $q = q_0 x \/ L$, $E A$ konstant, $L^e = L \/ 2$. Last je Element linear, $q_(x 2)^e arrow q_(x 1)^e$:
+    Element 1 $0 arrow q_0 \/ 2$, Element 2 $q_0 \/ 2 arrow q_0$; mit Schritt 3:
+    $ vq^((1)) = (q_0 L) / 24 mat(2; 1), quad vq^((2)) = (q_0 L) / 24 mat(5; 4), quad
+      Lam^((1)) = mat(0, 1, 0; 1, 0, 0), quad Lam^((2)) = mat(0, 0, 1; 0, 1, 0) $
     $ qs = underbrace(mat(q_1; 0; 0), vq^*_sys)
-      + underbrace(mat(q_2^((1)); q_1^((1)); 0), Lam^((1) #T) vq^((1)))
-      + underbrace(mat(0; q_2^((2)); q_1^((2))), Lam^((2) #T) vq^((2)))
-      = mat(q_1 + (q_0 L) / 4; (q_0 L) / 2; (q_0 L) / 4) $
-    Lagerkraft $q_1 = - q_0 L$: das ganze Gewicht. Die Knotenverschiebungen sind exakt.
+      + underbrace((q_0 L) / 24 mat(1; 2; 0), Lam^((1) #T) vq^((1)))
+      + underbrace((q_0 L) / 24 mat(0; 4; 5), Lam^((2) #T) vq^((2)))
+      = mat(q_1 + (q_0 L) / 24; (q_0 L) / 4; (5 q_0 L) / 24) $
+    $p_2 = (11 q_0 L^2) / (48 E A)$, $p_3 = (q_0 L^2) / (3 E A)$, $q_1 = - (q_0 L) / 2$: Die Lagerkraft trägt die
+    ganze Last, die Knoten sind exakt.
   ])
 
 #v(1fr)

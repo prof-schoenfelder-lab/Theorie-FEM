@@ -739,14 +739,16 @@ def zusammenfassung():
     e = abb.ebene("lasten", "Elementlastvektor")
     for xk, _t, id_ in sp:
         e.append(_fx(xk + 20, zeilen[3], "*q*^e =", LAST, 19, anker="start"))
+        e.append(_bruch(xk + 118, zeilen[3], "", "L^e", "6", "", LAST, 18))
         if id_ == "linear":
-            e.append(_bruch(xk + 140, zeilen[3], "", "q_0 L^e", "2", "", LAST, 18))
-            svg, _ = _matrix(xk + 190, zeilen[3] - 30, [["[1]"], ["[1]"]], 36, 30, 18, farbe=LAST)
+            svg, _ = _matrix(xk + 140, zeilen[3] - 30, [["[2] q_{x1}^e + q_{x2}^e"], ["q_{x1}^e + [2] q_{x2}^e"]],
+                             150, 30, 18, farbe=LAST)
         else:
-            e.append(_bruch(xk + 140, zeilen[3], "", "q_0 L^e", "6", "", LAST, 18))
-            svg, _ = _matrix(xk + 190, zeilen[3] - 45, [["[1]"], ["[1]"], ["[4]"]], 36, 30, 18, farbe=LAST)
+            svg, _ = _matrix(xk + 140, zeilen[3] - 45, [["q_{x1}^e"], ["q_{x2}^e"], ["[2] (q_{x1}^e + q_{x2}^e)"]],
+                             150, 30, 18, farbe=LAST)
         e.append(svg)
-        e.append(notiz(xk + 20, zeilen[3] + 60, ["konstante Linienlast q_0"], "#444444", 14))
+        e.append(notiz(xk + 20, zeilen[3] + 54, ["Linienlast linear: q_{x2}^e links → q_{x1}^e rechts",
+                                                  "konstant: q_{x1}^e = q_{x2}^e = q_0"], "#444444", 14))
     return abb.speichern(ZIEL / "zusammenfassung.svg")
 
 

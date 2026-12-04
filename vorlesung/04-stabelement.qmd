@@ -1088,7 +1088,18 @@ $$
 \mathbf{q}^e = \int_{L^e} \mathbf{N}^{e\mathsf{T}} q\,\mathrm{d}x^e + \mathbf{N}^{e\mathsf{T}}(x_F)\,F
 $$
 
-und wie die Steifigkeiten zusammengebaut:
+Für eine **linear veränderliche** Linienlast von $q_{x2}^e$ (links) nach $q_{x1}^e$ (rechts):
+
+$$
+\begin{aligned}
+\mathbf{q}^e_{\text{linear}} & = \frac{L^e}{6}\begin{pmatrix} 2q_{x1}^e + q_{x2}^e \\ q_{x1}^e + 2q_{x2}^e \end{pmatrix} \\
+\mathbf{q}^e_{\text{quadr.}} & = \frac{L^e}{6}\begin{pmatrix} q_{x1}^e \\ q_{x2}^e \\ 2(q_{x1}^e + q_{x2}^e) \end{pmatrix}
+\end{aligned}
+$$
+
+Daraus folgt alles andere: $q_{x1}^e = q_{x2}^e = q_0$ ist die konstante Last, $q_{x2}^e = 0$ die Dreieckslast.
+
+Die Elementlasten werden wie die Steifigkeiten zusammengebaut:
 $\mathbf{q}_{sys} = \mathbf{q}^*_{sys} + \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{q}^e$.
 
 Im Ablauf der FEM kommt also beim Elementtyp (1a) der Elementlastvektor $\mathbf{q}^e$ dazu und beim Zusammenbau (4)
