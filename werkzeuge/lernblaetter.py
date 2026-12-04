@@ -57,6 +57,10 @@ BILDER = {
     "v4-linie-knoten": ("grafiken/stabelement/lasten.svg", ["linie", "linie_knoten"], "140 185 520 335"),
     "v4-einzel": ("grafiken/stabelement/lasten.svg", ["einzel", "einzel_knoten"], "140 185 520 335"),
     "v4-dreieck-system": ("grafiken/stabelement/system-linienlast.svg", ["system", "modell"], "75 20 640 250"),
+    "v4-linie-lin": ("grafiken/stabelement/lasten.svg", ["linie_lin"], "165 172 470 190"),
+    "v4-skizze-einzel": ("grafiken/stabelement/lasten-skizzen.svg", ["einzel"], "28 14 300 130"),
+    "v4-skizze-konstant": ("grafiken/stabelement/lasten-skizzen.svg", ["konstant"], "28 18 310 74"),
+    "v4-skizze-linear": ("grafiken/stabelement/lasten-skizzen.svg", ["linear"], "-40 0 380 92"),
     "v4-haengend": ("grafiken/stabelement/eigengewicht.svg", ["system", "modell", "knotenlasten"], "20 50 390 480"),
 }
 

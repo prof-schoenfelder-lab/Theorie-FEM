@@ -598,6 +598,43 @@ def system_linienlast():
     return abb.speichern(ZIEL / "system-linienlast.svg")
 
 
+# ---------------------------------------------------------------- Skizzen für das Lernblatt (Tabelle Elementlasten)
+def lasten_skizzen():
+    """Drei kleine Elemente mit den Parametern der Tabelle: Einzelkraft, konstante und lineare Linienlast."""
+    abb = Abbildung(300, 140, "Skizzen Elementlasten")
+    xa, xb, y = 40, 250, 78
+    le = xb - xa
+
+    def element(e):
+        e.append(_element_kasten(xa, xb, y, 12))
+        e.append(kreis(xa, y, 4.6))
+        e.append(kreis(xb, y, 4.6))
+
+    e = abb.ebene("einzel", "Einzelkraft")
+    element(e)
+    xf = xa + 2 / 3 * le
+    e.append(pfeil(xf, y, xf + 56, y, LAST, 3.2, (18, 11)))
+    e.append(text(xf + 28, y - 28, "F", LAST, 32))
+    e.append(linie(xa, y + 12, xa, y + 34, GR, 0.8))
+    e.append(linie(xf, y + 12, xf, y + 34, GR, 0.8))
+    e.append(pfeil(xa, y + 30, xf, y + 30, GR, 1.0, (9, 6)))
+    e.append(text(xa + 2 / 6 * le, y + 54, "x_F", GR, 28))
+
+    e = abb.ebene("konstant", "Konstante Linienlast")
+    element(e)
+    e.append(laengslast((xa, y), (xb, y), n=6))
+    e.append(lastverlauf((xa, y), (xb, y), 28, 28, (0, -1), abstand=18))
+    e.append(text(xb + 10, y - 34, "q_0", LAST, 30, anker="start"))
+
+    e = abb.ebene("linear", "Linear veränderliche Linienlast")
+    element(e)
+    e.append(laengslast((xa, y), (xb, y), n=6))
+    e.append(lastverlauf((xa, y), (xb, y), 12, 48, (0, -1), abstand=18))
+    e.append(text(xa - 6, y - 26, "q_{x2}^e", LAST, 30, anker="end"))
+    e.append(text(xb + 8, y - 52, "q_{x1}^e", LAST, 30, anker="start"))
+    return abb.speichern(ZIEL / "lasten-skizzen.svg")
+
+
 # ---------------------------------------------------------------- 5 Hängender Stab unter Eigengewicht
 def eigengewicht():
     abb = Abbildung(800, 580, "Hängender Stab unter Eigengewicht mit FEM")
@@ -738,14 +775,14 @@ def zusammenfassung():
 
     e = abb.ebene("lasten", "Elementlastvektor")
     for xk, _t, id_ in sp:
-        e.append(_fx(xk + 20, zeilen[3], "*q*^e =", LAST, 19, anker="start"))
-        e.append(_bruch(xk + 118, zeilen[3], "", "L^e", "6", "", LAST, 18))
+        e.append(_fx(xk + 20, zeilen[3], "*q*^e =", "#000000", 19, anker="start"))
+        e.append(_bruch(xk + 118, zeilen[3], "", "L^e", "6", "", "#000000", 18))
         if id_ == "linear":
             svg, _ = _matrix(xk + 140, zeilen[3] - 30, [["[2] q_{x1}^e + q_{x2}^e"], ["q_{x1}^e + [2] q_{x2}^e"]],
-                             150, 30, 18, farbe=LAST)
+                             150, 30, 18, farbe="#000000")
         else:
             svg, _ = _matrix(xk + 140, zeilen[3] - 45, [["q_{x1}^e"], ["q_{x2}^e"], ["[2] (q_{x1}^e + q_{x2}^e)"]],
-                             150, 30, 18, farbe=LAST)
+                             150, 30, 18, farbe="#000000")
         e.append(svg)
         e.append(notiz(xk + 20, zeilen[3] + 54, ["Linienlast linear: q_{x2}^e links → q_{x1}^e rechts",
                                                   "konstant: q_{x1}^e = q_{x2}^e = q_0"], "#444444", 14))
@@ -902,7 +939,7 @@ def aufgabe_eigenlast_fe():
 
 if __name__ == "__main__":
     for fn in (einstieg, element_linear, quadratisch, konisch_quadratisch, ergebnis_quadratisch, lasten,
-               system_linienlast,
+               system_linienlast, lasten_skizzen,
                eigengewicht, zusammenfassung, element_quadratisch_hinweis, aufgabe_konisch_quadratisch_fe,
                aufgabe_haengend_fe, aufgabe_eigenlast_fe):
         print(fn())
