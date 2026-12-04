@@ -302,4 +302,6 @@ table.uebersicht { width: 100%; }
 table.uebersicht td { vertical-align: top; padding-top: 0.55rem; padding-bottom: 0.55rem; }
 table.uebersicht th:nth-child(2) { width: 27%; }
 table.uebersicht td { line-height: 1.45; }
+/* je Eintrag hängender Einzug: Folgezeilen beginnen unter dem Text, nicht unter dem Punkt */
+table.uebersicht .eintrag { display: inline-block; padding-left: 0.85em; text-indent: -0.85em; }
 @media (max-width: 900px) { table.uebersicht { font-size: 0.85rem; } }
