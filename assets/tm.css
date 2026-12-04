@@ -300,7 +300,6 @@ iframe.notebook-rahmen {
 /* Übersichtstabelle: Listen in den Zellen, klare Spalten */
 table.uebersicht { width: 100%; }
 table.uebersicht td { vertical-align: top; padding-top: 0.55rem; padding-bottom: 0.55rem; }
-table.uebersicht th:nth-child(3), table.uebersicht th:nth-child(4), table.uebersicht th:nth-child(5) { width: 19%; }
-table.uebersicht .eintrag { display: block; position: relative; padding-left: 0.95rem; margin-bottom: 0.25rem; line-height: 1.3; }
-table.uebersicht .eintrag::before { content: "•"; position: absolute; left: 0.1rem; color: #8a9099; }
+table.uebersicht th:nth-child(2) { width: 27%; }
+table.uebersicht td { line-height: 1.45; }
 @media (max-width: 900px) { table.uebersicht { font-size: 0.85rem; } }
