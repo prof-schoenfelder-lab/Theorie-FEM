@@ -732,17 +732,17 @@ def eigengewicht():
 
 # ---------------------------------------------------------------- 6 Zusammenfassung: Elementkatalog
 def zusammenfassung():
-    abb = Abbildung(820, 600, "Zusammenfassung Vorlesung 4")
-    sp = [(40, "Lineares Element", "linear"), (430, "Quadratisches Element", "quadratisch")]
-    bw = 360
-    zeilen = [100, 205, 330, 495]                    # Element, N^e, K^e, q^e
-    trenn = [150, 262, 432]
+    abb = Abbildung(1000, 760, "Zusammenfassung Vorlesung 4")
+    sp = [(30, "Lineares Element", "linear"), (510, "Quadratisches Element", "quadratisch")]
+    bw = 460
+    zeilen = [100, 205, 320, 480, 650]               # Element, N^e, K^e (EA konst.), K^e (A linear), q^e
+    trenn = [150, 262, 400, 572]
     for xk, titel, id_ in sp:
         e = abb.ebene(id_, titel)
-        e.append(f'<rect x="{xk}" y="20" width="{bw}" height="560" rx="8" fill="#ffffff" stroke="#c9ced6" '
+        e.append(f'<rect x="{xk}" y="20" width="{bw}" height="720" rx="8" fill="#ffffff" stroke="#c9ced6" '
                  f'stroke-width="1.2"/>')
         e.append(text(xk + bw / 2, 44, titel, "#000000", 23))
-        xa, xb, y = xk + 70, xk + bw - 70, zeilen[0]
+        xa, xb, y = xk + 100, xk + bw - 100, zeilen[0]
         e.append(_element_kasten(xa, xb, y, 14))
         knoten = [xa, xb] if id_ == "linear" else [xa, (xa + xb) / 2, xb]
         for xx in knoten:
@@ -753,38 +753,51 @@ def zusammenfassung():
             e.append(_dof((xa + xb) / 2, y, "p_3^e", 14, laenge=34))
         for yy in trenn:
             e.append(linie(xk + 16, yy, xk + bw - 16, yy, "#e3e6ea", 1.0))
+        yk, yl = zeilen[2], zeilen[3]
         if id_ == "linear":
             e.append(_fx(xk + 20, zeilen[1], "*N*^e =", "#000000", 19, anker="start"))
             svg, _ = _matrix(xk + 110, zeilen[1] - 26, [[("", "x^e", "L^e"), ("[1] −", "x^e", "L^e")]], 90, 52, 18)
             e.append(svg)
-            e.append(_fx(xk + 20, zeilen[2] - 10, "*K*^e =", "#000000", 19, anker="start"))
-            e.append(_bruch(xk + 130, zeilen[2] - 10, "", "E^e A^e", "L^e", "", "#000000", 18))
-            svg, _ = _matrix(xk + 180, zeilen[2] - 10 - 30, [["[1]", "−[1]"], ["−[1]", "[1]"]], 44, 30, 18)
+            e.append(_fx(xk + 20, yk - 10, "*K*^e =", "#000000", 19, anker="start"))
+            e.append(_bruch(xk + 130, yk - 10, "", "E^e A^e", "L^e", "", "#000000", 18))
+            svg, _ = _matrix(xk + 180, yk - 10 - 30, [["[1]", "−[1]"], ["−[1]", "[1]"]], 44, 30, 18)
             e.append(svg)
-            e.append(notiz(xk + 20, zeilen[2] + 66, ["A linear: mittlere Fläche"], "#444444", 15))
-            e.append(_bruch(xk + 280, zeilen[2] + 70, "A^e =", "A_1^e + A_2^e", "2", "", "#000000", 16))
+            e.append(notiz(xk + 20, yk + 50, ["für E^e A^e = konst."], "#444444", 15))
+            e.append(_fx(xk + 20, yl - 10, "*K*^e =", "#000000", 19, anker="start"))
+            e.append(_bruch(xk + 160, yl - 10, "", "E^e (A_1^e + A_2^e)", "[2] L^e", "", "#000000", 18))
+            svg, _ = _matrix(xk + 250, yl - 10 - 30, [["[1]", "−[1]"], ["−[1]", "[1]"]], 44, 30, 18)
+            e.append(svg)
+            e.append(notiz(xk + 20, yl + 58, ["für A^e(x^e) linear: mittlere Fläche"], "#444444", 15))
         else:
             e.append(_fx(xk + 20, zeilen[1] - 24, "*N*^e = (N_1^e  N_2^e  N_3^e)", "#000000", 19, anker="start"))
             e.append(notiz(xk + 20, zeilen[1] + 12, ["drei Parabeln, je 1 am eigenen Knoten"], "#444444", 15))
-            e.append(_fx(xk + 20, zeilen[2] - 10, "*K*^e =", "#000000", 19, anker="start"))
-            e.append(_bruch(xk + 130, zeilen[2] - 10, "", "E^e A^e", "3 L^e", "", "#000000", 18))
-            svg, _ = _matrix(xk + 180, zeilen[2] - 10 - 45, [["[7]", "[1]", "−[8]"], ["[1]", "[7]", "−[8]"],
-                                                             ["−[8]", "−[8]", "[16]"]], 44, 30, 18)
+            e.append(_fx(xk + 20, yk - 10, "*K*^e =", "#000000", 19, anker="start"))
+            e.append(_bruch(xk + 130, yk - 10, "", "E^e A^e", "3 L^e", "", "#000000", 18))
+            svg, _ = _matrix(xk + 180, yk - 10 - 45, [["[7]", "[1]", "−[8]"], ["[1]", "[7]", "−[8]"],
+                                                      ["−[8]", "−[8]", "[16]"]], 44, 30, 18)
             e.append(svg)
-            e.append(notiz(xk + 20, zeilen[2] + 66, ["A linear: eigene Matrix, kein Mittelwert"], "#444444", 15))
+            e.append(notiz(xk + 20, yk + 50, ["für E^e A^e = konst."], "#444444", 15))
+            e.append(_fx(xk + 20, yl - 10, "*K*^e =", "#000000", 19, anker="start"))
+            e.append(_bruch(xk + 96, yl - 10, "", "E^e", "[6] L^e", "", "#000000", 18))
+            svg, _ = _matrix(xk + 128, yl - 10 - 45, [
+                ["[11] A_1^e + [3] A_2^e", "A_1^e + A_2^e", "−[4] ([3] A_1^e + A_2^e)"],
+                ["A_1^e + A_2^e", "[3] A_1^e + [11] A_2^e", "−[4] (A_1^e + [3] A_2^e)"],
+                ["−[4] ([3] A_1^e + A_2^e)", "−[4] (A_1^e + [3] A_2^e)", "[16] (A_1^e + A_2^e)"]], 100, 32, 14)
+            e.append(svg)
+            e.append(notiz(xk + 20, yl + 58, ["für A^e(x^e) linear: eigene Matrix, kein Mittelwert"], "#444444", 15))
 
     e = abb.ebene("lasten", "Elementlastvektor")
     for xk, _t, id_ in sp:
-        e.append(_fx(xk + 20, zeilen[3], "*q*^e =", "#000000", 19, anker="start"))
-        e.append(_bruch(xk + 118, zeilen[3], "", "L^e", "6", "", "#000000", 18))
+        e.append(_fx(xk + 20, zeilen[4], "*q*^e =", "#000000", 19, anker="start"))
+        e.append(_bruch(xk + 118, zeilen[4], "", "L^e", "6", "", "#000000", 18))
         if id_ == "linear":
-            svg, _ = _matrix(xk + 140, zeilen[3] - 30, [["[2] q_{x1}^e + q_{x2}^e"], ["q_{x1}^e + [2] q_{x2}^e"]],
+            svg, _ = _matrix(xk + 140, zeilen[4] - 30, [["[2] q_{x1}^e + q_{x2}^e"], ["q_{x1}^e + [2] q_{x2}^e"]],
                              150, 30, 18, farbe="#000000")
         else:
-            svg, _ = _matrix(xk + 140, zeilen[3] - 45, [["q_{x1}^e"], ["q_{x2}^e"], ["[2] (q_{x1}^e + q_{x2}^e)"]],
+            svg, _ = _matrix(xk + 140, zeilen[4] - 45, [["q_{x1}^e"], ["q_{x2}^e"], ["[2] (q_{x1}^e + q_{x2}^e)"]],
                              150, 30, 18, farbe="#000000")
         e.append(svg)
-        e.append(notiz(xk + 20, zeilen[3] + 54, ["Linienlast linear: q_{x2}^e links → q_{x1}^e rechts",
+        e.append(notiz(xk + 20, zeilen[4] + 54, ["Linienlast linear: q_{x2}^e links → q_{x1}^e rechts",
                                                   "konstant: q_{x1}^e = q_{x2}^e = q_0"], "#444444", 14))
     return abb.speichern(ZIEL / "zusammenfassung.svg")
 
