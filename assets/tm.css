@@ -292,3 +292,15 @@ iframe.notebook-rahmen {
 
 /* Bildquellen (z. B. Porträts in Vorlesung 2) */
 .bildquelle { font-size: 0.8em; color: #666; }
+
+/* ------------------------------------------------ Startseite: volle Breite wie die Vorlesungen, Fließtext lesbar schmal */
+.startseite main.content > *:not(.column-screen-inset),
+.startseite main.content section.page-columns > *:not(.column-screen-inset) { grid-column: page-start-inset / page-end-inset; }
+.startseite main p, .startseite main > ul, .startseite main section > ul { max-width: 66rem; }
+/* Übersichtstabelle: Listen in den Zellen, klare Spalten */
+table.uebersicht { width: 100%; }
+table.uebersicht td { vertical-align: top; padding-top: 0.55rem; padding-bottom: 0.55rem; }
+table.uebersicht th:nth-child(3), table.uebersicht th:nth-child(4), table.uebersicht th:nth-child(5) { width: 19%; }
+table.uebersicht .eintrag { display: block; position: relative; padding-left: 0.95rem; margin-bottom: 0.25rem; line-height: 1.3; }
+table.uebersicht .eintrag::before { content: "•"; position: absolute; left: 0.1rem; color: #8a9099; }
+@media (max-width: 900px) { table.uebersicht { font-size: 0.85rem; } }
