@@ -143,12 +143,14 @@ def _(F, GRAU, GRUEN, L, ROT, BLAU, elemente, idx, knoten, mo, np, p, plt, staeb
         _axs.add_patch(_Polygon([(_x, _y), (_xw, _y + 0.07 * L), (_xw, _y - 0.07 * L)], closed=True,
                                 facecolor="#d9d9d9", edgecolor="k", lw=1.0, zorder=3))
 
-    # Koordinaten am Lager A
-    _axs.annotate("", xy=(0, 0.24 * L), xytext=(0, 0), arrowprops=dict(arrowstyle="-|>", color=GRUEN, lw=1.2), zorder=6)
-    _axs.text(0.03 * L, 0.2 * L, "$y$", color=GRUEN, fontsize=16)
-    _axs.annotate("", xy=(0.24 * L, 0), xytext=(0, 0),
-                  arrowprops=dict(arrowstyle="-|>", color=GRUEN, lw=1.4), zorder=8)
-    _axs.text(0.22 * L, -0.06 * L, "$x$", color=GRUEN, fontsize=16, ha="center", va="center", zorder=8)
+    # Koordinatensystem unten rechts, abseits der Freiheitsgrade
+    _o = np.array([_xmax - 0.34 * L, _ymin + 0.06 * L])
+    _axs.annotate("", xy=tuple(_o + [0, 0.2 * L]), xytext=tuple(_o),
+                  arrowprops=dict(arrowstyle="-|>", color=GRUEN, lw=1.2), zorder=6)
+    _axs.text(*(_o + [0.04 * L, 0.18 * L]), "$y$", color=GRUEN, fontsize=16)
+    _axs.annotate("", xy=tuple(_o + [0.2 * L, 0]), xytext=tuple(_o),
+                  arrowprops=dict(arrowstyle="-|>", color=GRUEN, lw=1.2), zorder=6)
+    _axs.text(*(_o + [0.25 * L, 0]), "$x$", color=GRUEN, fontsize=16, ha="center", va="center")
 
     # unverformt (grau gestrichelt) und verformt (farbig, Strichstärke ~ |S|)
     _fak = ueber.value
@@ -179,9 +181,24 @@ def _(F, GRAU, GRUEN, L, ROT, BLAU, elemente, idx, knoten, mo, np, p, plt, staeb
     # Knotennamen (Lager grün links neben der Wand-Schraffur, K oben)
     for _k in wand:
         _axs.text(-0.27 * L, knoten[_k][1], f"${_k}$", color=GRUEN, fontsize=17, ha="center", va="center")
-    _pk = _neu("K")
+    _pk = np.array(knoten["K"])
 
-    # Kraft F am Knoten K (verformte Lage), rot und kräftig
+    # Freiheitsgrade an der unverformten Lage: waagerecht nach rechts, senkrecht nach oben
+    _ld = 0.17 * L
+    for _k in knoten:
+        _x, _y = knoten[_k]
+        for _r, (_dx, _dy) in ((0, (1, 0)), (1, (0, 1))):
+            _axs.annotate("", xy=(_x + _ld * _dx, _y + _ld * _dy), xytext=(_x, _y),
+                          arrowprops=dict(arrowstyle="-|>", color=GRUEN, lw=2.2, mutation_scale=16), zorder=6)
+            _nr = idx[(_k, _r)] + 1
+            if _r == 0:
+                _axs.text(_x + 0.8 * _ld, _y - 0.07 * L, f"$p_{{{_nr}}}$", color=GRUEN, fontsize=15,
+                          ha="center", va="center", zorder=8)
+            else:
+                _axs.text(_x - 0.06 * L, _y + 0.8 * _ld, f"$p_{{{_nr}}}$", color=GRUEN, fontsize=15,
+                          ha="center", va="center", zorder=8)
+
+    # Kraft F am unverformten Knoten K (lineare Rechnung), rot und kräftig
     if F > 0:
         _e = np.array([Fx, Fy]) / F
         _end = _pk + 0.38 * L * _e
@@ -193,20 +210,25 @@ def _(F, GRAU, GRUEN, L, ROT, BLAU, elemente, idx, knoten, mo, np, p, plt, staeb
         _axs.text(*(_pk + 0.24 * L * _e + 0.08 * L * _nf), "$F$", color=ROT, fontsize=18, ha="center", va="center")
     # Name K in die Richtung, die am weitesten von Kraft und Stäben entfernt ist
     _richt = [np.array(knoten[_li]) - np.array(knoten["K"]) for (_li, _, _, _) in staebe]
+    _richt += [np.array([1.0, 0.0]), np.array([0.0, 1.0]),          # Freiheitsgrade und ihre Namen
+               np.array([0.8 * _ld, -0.07 * L]), np.array([-0.06 * L, 0.8 * _ld])]
+    if np.linalg.norm(_neu("K") - _pk) > 1e-9:
+        _richt.append(_neu("K") - _pk)                                    # verschobener Knoten
     if F > 0:
         _richt.append(np.array([Fx, Fy]))
     _wk = [np.arctan2(_r[1], _r[0]) for _r in _richt]
     _best = max(np.radians(np.arange(-180, 180, 10)),
                 key=lambda t: min(abs((t - w + np.pi) % (2 * np.pi) - np.pi) for w in _wk))
     _lk = np.array([np.cos(_best), np.sin(_best)])
-    _axs.text(*(_pk + 0.1 * L * _lk), "$K$", fontsize=17, ha="center", va="center")
+    _axs.text(*(_pk + 0.12 * L * _lk), "$K$", fontsize=17, ha="center", va="center")
 
     _axs.set_xlim(_xmin, _xmax); _axs.set_ylim(_ymin, _ymax)
     _axs.set_aspect("equal"); _axs.axis("off")
     _figs.subplots_adjust(0, 0, 1, 1)
     mo.vstack([
         _figs,
-        mo.md(f"Grau gestrichelt: unverformt; farbig: verformt, {ueber.value}-fach überhöht. "
+        mo.md(f"Grau gestrichelt: unverformt, mit Freiheitsgraden (grün) und Last $F$ am unverformten Knoten; "
+              f"farbig: verformt, {ueber.value}-fach überhöht. "
               "Zug rot, Druck blau, Nullstab grau; die Strichstärke wächst mit $|S^e|$."),
     ])
     return

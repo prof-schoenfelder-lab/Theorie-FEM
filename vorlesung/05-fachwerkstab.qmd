@@ -539,6 +539,10 @@ Der Knoten $K$ wandert nach rechts unten, in der Zeichnung $200$-fach überhöht
 Gleichgewicht: Oben zieht die Wand nach links ($q_3 = -F$), unten drückt sie nach rechts und oben ($q_1 = q_2 = F$).
 
 Probe: $\sum F_x = q_1 + q_3 = 0$, $\sum F_y = q_2 + q_4 - F = 0$.
+
+Die Last $F$ steht weiter am **unverformten** Knoten. Wir rechnen linear: Gleichgewicht und Steifigkeit beziehen sich
+auf die Ausgangslage, die Verschiebungen sind dagegen klein. Die überhöhte Zeichnung zeigt nur, wohin der Knoten
+wandert.
 :::
 
 ::::

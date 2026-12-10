@@ -491,7 +491,7 @@ def konsole():
     e.append(text(KK[0] - 10, (KK[1] + Kn[1]) / 2 + 8, "p_6", GR, 19, anker="end"))
     e.append(pfeil(KK[0], Kn[1], Kn[0] - 5, Kn[1], GR, 2.4, (9, 6)))
     e.append(text((KK[0] + Kn[0]) / 2, Kn[1] + 28, "p_5", GR, 19))
-    e.append(kraft(Kn[0], Kn[1] - 8, -90, "F", laenge=60, ziehend=False, kraeftig=True, label_seite=-1))
+    e.append(kraft(KK[0], KK[1] - 8, -90, "F", laenge=60, ziehend=False, kraeftig=True, label_seite=1))  # am unverformten Knoten
     e.append(notiz(KK[0] - 60, KB[1] + 50, ["Verschiebungen", f"{UEB}-fach überhöht"], ROT, 15))
 
     # Knotengleichgewicht am freien Knoten (TM)
@@ -528,7 +528,7 @@ def konsole():
     e.append(polylinie([KA, Kn3], ROT, 2.6))
     e.append(polylinie([KB, Kn3, KC], ROT, 2.6))
     e.append(kreis(*Kn3, 4.4, ROT))
-    e.append(kraft(Kn3[0], Kn3[1] - 6, -90, "F", laenge=44, ziehend=False, kraeftig=True, label_seite=-1))
+    e.append(kraft(KK[0], KK[1] - 16, -90, "F", laenge=60, ziehend=False, kraeftig=True, label_seite=-1, label_pos=0.75))  # am unverformten Knoten
     e.append(pfeil(KK[0] + 44, KK[1], KK[0] + 44, Kn3[1], GR, 2.4, (9, 6)))
     e.append(linie(Kn3[0] + 6, Kn3[1], KK[0] + 50, Kn3[1], GR, 0.8))
     e.append(text(KK[0] + 54, (KK[1] + Kn3[1]) / 2 + 12, "p_6", GR, 19, anker="start"))
@@ -611,8 +611,9 @@ def _system_bild(abb, knoten, staebe, s, ursprung, lager, lasten, dofs, nummern=
     for k, w, lab, laenge, *rest in lasten:
         zieh = rest[0] if rest else True
         x_, y_ = P[k]
-        if fe and not zieh:                               # neben den Freiheitsgrad schieben
-            x_, y_ = x_ - 30 * abs(math.sin(math.radians(w))), y_ + 30 * abs(math.cos(math.radians(w)))
+        if fe and not zieh and any(kd == k and (wd - w) % 360 == 180 for kd, wd, *_ in dofs):
+            # Freiheitsgrad zeigt der drückenden Kraft entgegen: Kraft auf ihrer Wirkungslinie nach außen schieben
+            x_, y_ = x_ - 56 * math.cos(math.radians(w)), y_ + 56 * math.sin(math.radians(w))
         e.append(kraft(x_, y_, w, lab, laenge=laenge, ziehend=zieh, kraeftig=True, label_seite=-1 if zieh else 1))
     if labels:
         for k, lab, dx, dy in labels:
@@ -691,7 +692,7 @@ def u3(fe):
 def u4(fe):
     g, b = math.radians(30), math.radians(20)
     kn = {"C": (-math.tan(g), 1), "M": (0, 0), "B": (0.5, 0), "A": (-math.tan(b), -1)}
-    abb = Abbildung(640, 640, "Übung drei Stäbe an einem Knoten" + (" FE-Modell" if fe else ""))
+    abb = Abbildung(640, 680, "Übung drei Stäbe an einem Knoten" + (" FE-Modell" if fe else ""))
 
     def extra(e, P):
         if not fe:
@@ -706,7 +707,7 @@ def u4(fe):
             e.append(winkelbogen(*P["A"], 90, 70, 90, "β", GR))
             e.append(text(300, 200, "E, A", GR))
             e.append(_achsen(40, 610, 40))
-    _system_bild(abb, kn, [("C", "M"), ("B", "M"), ("A", "M")], 240, (350, 330),
+    _system_bild(abb, kn, [("C", "M"), ("B", "M"), ("A", "M")], 240, (350, 370),
                  [("C", "los", 90), ("B", "fest", -90), ("A", "fest", 0)], [("C", -90, "F", 70, False)],
                  [("M", 0, "p_1", 1), ("M", 90, "p_2"), ("C", 90, "p_3", 1)],
                  labels=[("C", "C", -40, 24), ("B", "B", 40, -18), ("A", "A", 26, 14)], fe=fe, extra=extra)
