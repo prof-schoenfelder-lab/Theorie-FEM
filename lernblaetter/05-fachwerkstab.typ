@@ -14,25 +14,27 @@ senkrecht. Das lineare Stabelement aus Vorlesung 3 wird um $alpha^e$ gedreht: vi
 Transformationsmatrix, eine $4 times 4$-Steifigkeitsmatrix.
 
 #kasten(farbe: blau)[
-  #grid(columns: (1fr, 1.25fr), align: center + horizon,
-    $ mK^e = mT^(e #T) KL^e mT^e $,
-    $ mK^e = (E^e A^e) / L^e mat(c^2, -c^2, c s, -c s; -c^2, c^2, -c s, c s; c s, -c s, s^2, -s^2;
-      -c s, c s, -s^2, s^2) $)
-  #text(size: 9pt)[$c = cos alpha^e$, $s = sin alpha^e$; $alpha^e$ von der globalen $x$-Achse zur Stabachse,
-    Anfangs- → Endknoten]
+  #grid(columns: (0.8fr, 1.3fr), align: center + horizon, row-gutter: 2mm,
+    $ KL^e = (E^e A^e) / L^e mat(1, -1; -1, 1) $,
+    $ mK^e = mT^(e #T) KL^e mT^e = (E^e A^e) / L^e mat(c^2, -c^2, c s, -c s; -c^2, c^2, -c s, c s;
+      c s, -c s, s^2, -s^2; -c s, c s, -s^2, s^2) $)
+  #text(size: 9pt)[lokal $2 times 2$ (Vorlesung 3), global $4 times 4$; $c = cos alpha^e$, $s = sin alpha^e$;
+    $alpha^e$ von der globalen $x$-Achse zur Stabachse, Anfangs- → Endknoten]
 ]
 
+#v(1fr)
 #schritt(1, [Vier globale Freiheitsgrade], verhaeltnis: (0.85fr, 1fr),
-  bild("bilder/v5-element.svg", breite: 72%),
+  bild("bilder/v5-element.svg", breite: 78%),
   [
     Ende: $p_1^e$ ($x$), $p_3^e$ ($y$); Anfang: $p_2^e$ ($x$), $p_4^e$ ($y$).
     $ vp^e = mat(p_1^e, p_2^e, p_3^e, p_4^e)^#T $
-    Lokal (in Stabrichtung) nur zwei: $pL^e = mat(p_(1,upright(L))^e, p_(2,upright(L))^e)^#T$,
-    $KL^e = (E^e A^e) / L^e mat(1, -1; -1, 1)$.
+    Lokal, in Stabrichtung, nur zwei (dazu gehört $KL^e$ oben):
+    $ pL^e = mat(p_(1,upright(L))^e, p_(2,upright(L))^e)^#T $
   ])
 
+#v(1fr)
 #schritt(2, [Kleine Verschiebungen: Projektion auf die Stabachse], verhaeltnis: (0.8fr, 1.1fr),
-  bild("bilder/v5-projektion.svg", breite: 78%),
+  bild("bilder/v5-projektion.svg", breite: 84%),
   [
     Quer zur Achse dreht sich der Stab nur (Tangente statt Kreisbahn), dehnen kann ihn nur der Anteil längs:
     $ p_(1,upright(L))^e &= p_1^e cos alpha^e + p_3^e sin alpha^e \
@@ -40,6 +42,7 @@ Transformationsmatrix, eine $4 times 4$-Steifigkeitsmatrix.
     $ pL^e = mT^e vp^e, quad mT^e = mat(cos alpha^e, 0, sin alpha^e, 0; 0, cos alpha^e, 0, sin alpha^e) $
   ])
 
+#v(1fr)
 #schritt(3, [Steifigkeitsmatrix über die Energie], verhaeltnis: (1fr, 1fr),
   [
     $ Pi_i^e = 1/2 pL^(e #T) KL^e pL^e = 1/2 vp^(e #T) underbrace(mT^(e #T) KL^e mT^e, mK^e) vp^e $
@@ -49,18 +52,34 @@ Transformationsmatrix, eine $4 times 4$-Steifigkeitsmatrix.
     (quer keine Steifigkeit). $alpha^e + 180°$ ändert nichts.
   ])
 
-#schritt(4, [Beispiel Wandkonsole: zusammenbauen, lösen, auswerten], verhaeltnis: (0.8fr, 1.2fr),
-  bild("bilder/v5-konsole.svg", breite: 66%),
+#v(1fr)
+#schritt(4, [Beispiel Wandkonsole: zusammenbauen und lösen], verhaeltnis: (0.8fr, 1.2fr),
+  bild("bilder/v5-konsole.svg", breite: 72%),
   [
     $Lam^e$ ist $4 times n$: $vp^((1)) = (p_5, p_3, p_6, p_4)^#T$, $vp^((2)) = (p_5, p_1, p_6, p_2)^#T$.
-    $ Ks = sum_e Lam^(e #T) mK^e Lam^e $
-    Lager $p_1 dots p_4 = 0$, Lagerkräfte $q_1 dots q_4$ mitlösen (oder Lagerzeilen streichen):
+    $ Ks = sum_e Lam^(e #T) mK^e Lam^e, quad Ks ps = qs $
+    Lager $p_1 dots p_4 = 0$, Lagerkräfte $q_1 dots q_4$ mitlösen. Nur freie Freiheitsgrade: deren Spalten in
+    $Lam^e$ gleich weglassen.
     $ p_5 = (F L) / (E A), quad p_6 = -(1 + 2 sqrt(2)) (F L) / (E A) $
-    $ sigma^e = E^e vN^(e prime) mT^e Lam^e ps, quad S^e = A^e sigma^e $
-    $S^((1)) = F$ (Zug), $S^((2)) = -sqrt(2) F$ (Druck): wie aus dem Knotengleichgewicht der TM.
   ])
 
 #v(1fr)
+#schritt(5, [Auswerten: Stabkräfte und Spannungen], verhaeltnis: (1.05fr, 1fr),
+  [
+    Systemverschiebungen holen, auf die Stabachse projizieren:
+    $ pL^e = mT^e Lam^e ps $
+    Dehnung konstant im Element, dann Spannung und Stabkraft:
+    $ epsilon^e = (p_(1,upright(L))^e - p_(2,upright(L))^e) / L^e, quad sigma^e = E^e epsilon^e,
+      quad S^e = A^e sigma^e $
+  ],
+  [
+    Direkt aus den globalen Verschiebungen:
+    $ S^e = (E^e A^e) / L^e ((p_1^e - p_2^e) cos alpha^e + (p_3^e - p_4^e) sin alpha^e) $
+    Konsole, wie aus dem Knotengleichgewicht der TM:
+    $ S^((1)) = (E A) / L p_5 = F, quad S^((2)) = (E A) / (2 L) (p_5 + p_6) = -sqrt(2) F $
+  ])
+
+#v(1.2fr)
 #merke[
   *Merke*
   - Je Knoten zwei Freiheitsgrade, je Element vier; $alpha^e$ vom Anfangs- zum Endknoten.
