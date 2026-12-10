@@ -30,7 +30,8 @@ Verschiebungen gleich mit.
 ::: {.schritt zeige="fachwerk ein_stab" dimmen="fachwerk"}
 ### Ein Stab herausgegriffen
 
-Jeder Stab ist ein Normalkraftstab mit $E^e$, $A^e$ und $L^e$, also genau das lineare Stabelement aus Vorlesung 3.
+Jeder Stab ist ein Normalkraftstab mit $E^e$, $A^e$ und $L^e$. Wir beschreiben ihn mit dem **linearen Stabelement
+mit zwei Knoten** aus Vorlesung 3.
 Ein Element je Stab reicht: Ohne Last im Stab ist die Normalkraft konstant, die Verschiebung linear, und genau das
 kann das lineare Element.
 
@@ -38,13 +39,25 @@ Neu ist nur: Der Stab liegt **schräg** in der Ebene, unter dem Winkel $\alpha^e
 :::
 
 ::: {.schritt zeige="stab_v3"}
-### Das Element aus Vorlesung 3
+### Das lineare Stabelement mit zwei Knoten
 
-Das Stabelement aus Vorlesung 3 hat zwei Freiheitsgrade **in Stabrichtung**: $p_2^e$ am linken, $p_1^e$ am rechten
-Knoten. Die Steifigkeitsmatrix kennen wir:
+Die Grundlage ist das **lineare Stabelement mit zwei Knoten** aus Vorlesung 3. Es hat zwei Freiheitsgrade **in
+Stabrichtung**: $p_2^e$ am linken, $p_1^e$ am rechten Knoten. Die Verschiebung ist im Element linear, beschrieben mit
+den Ansatzfunktionen $\mathbf{N}^e$:
 
 $$
-\mathbf{K}^e = \frac{E^e A^e}{L^e}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+u^e(x^e) = \mathbf{N}^e\,\mathbf{p}^e,
+\qquad
+\mathbf{N}^e = \begin{pmatrix} \dfrac{x^e}{L^e} & 1 - \dfrac{x^e}{L^e} \end{pmatrix}
+$$
+
+Daraus folgen Dehnung und Steifigkeitsmatrix:
+
+$$
+\varepsilon^e = \frac{\mathrm{d}u^e}{\mathrm{d}x^e} = \mathbf{N}^e{}'\,\mathbf{p}^e,
+\qquad
+\mathbf{K}^e = \int_0^{L^e} \mathbf{N}^e{}'^{\mathsf{T}} E^e A^e\, \mathbf{N}^e{}'\,\mathrm{d}x^e
+= \frac{E^e A^e}{L^e}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
 $$
 
 Solange alle Stäbe auf einer Linie liegen, reicht das.
@@ -68,22 +81,44 @@ Stabrichtung zusammen? Das klären wir jetzt.
 :::: {.scrolly svg="../grafiken/fachwerk/element.svg"}
 
 ::: {.schritt zeige="lokal"}
-### Lokal: der bekannte Stab
+### Lokal: das lineare Stabelement mit zwei Knoten
 
-Im **lokalen** Koordinatensystem des Stabes zeigt $x^e$ vom Anfangs- zum Endknoten. Die Verschiebungen in
-Stabrichtung heißen jetzt $p_{1,\mathrm{L}}^e$ (Ende) und $p_{2,\mathrm{L}}^e$ (Anfang), der Index $\mathrm{L}$ steht
-für lokal:
+Der Fachwerkstab baut auf dem **linearen Stabelement mit zwei Knoten** auf. Im **lokalen** Koordinatensystem des
+Stabes zeigt $x^e$ vom Anfangs- zum Endknoten. Die Verschiebungen in Stabrichtung heißen jetzt
+$p_{1,\mathrm{L}}^e$ (Ende) und $p_{2,\mathrm{L}}^e$ (Anfang), der Index $\mathrm{L}$ steht für lokal:
 
 $$
 \mathbf{p}_\mathrm{L}^e = \begin{pmatrix} p_{1,\mathrm{L}}^e \\ p_{2,\mathrm{L}}^e \end{pmatrix},
 \qquad
-\mathbf{K}_\mathrm{L}^e = \frac{E^e A^e}{L^e}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+\mathbf{N}^e = \begin{pmatrix} \dfrac{x^e}{L^e} & 1 - \dfrac{x^e}{L^e} \end{pmatrix}
 $$
 
-Das ist das Element aus Vorlesung 3, nur umbenannt.
+Mit den Ansatzfunktionen $\mathbf{N}^e$ gilt längs des Stabes
+
+$$
+u^e(x^e) = \mathbf{N}^e\,\mathbf{p}_\mathrm{L}^e,
+\qquad
+\varepsilon^e = \mathbf{N}^e{}'\,\mathbf{p}_\mathrm{L}^e
+$$
+
+$$
+\mathbf{K}_\mathrm{L}^e = \int_0^{L^e} \mathbf{N}^e{}'^{\mathsf{T}} E^e A^e\, \mathbf{N}^e{}'\,\mathrm{d}x^e
+= \frac{E^e A^e}{L^e}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+$$
+
+$\mathbf{N}^e$ brauchen wir am Ende wieder: Aus den Knotenverschiebungen folgen Dehnung, Spannung und Stabkraft.
+
+```mathematica
+Ne = {Subscript[x, e]/Subscript[L, e],
+   1 - Subscript[x, e]/Subscript[L, e]};
+KLe = Integrate[Transpose[{D[Ne, Subscript[x, e]]}] .
+     {D[Ne, Subscript[x, e]]} Subscript[Em, e] Subscript[A, e],
+    {Subscript[x, e], 0, Subscript[L, e]}];
+KLe // MatrixForm
+```
 :::
 
-::: {.schritt zeige="lokal drehen" dimmen="lokal"}
+::: {.schritt zeige="lokal drehen global" dimmen="lokal"}
 ### Drehen um $\alpha^e$
 
 Wir drehen den Stab um den Winkel $\alpha^e$. Gemessen wird von der globalen $x$-Achse zur Stabachse, gegen den
@@ -122,14 +157,14 @@ $$
 Mit $\alpha^e = 0$ sind $p_1^e$ und $p_2^e$ genau die Freiheitsgrade aus Vorlesung 3.
 :::
 
-::: {.schritt zeige="global dof"}
+::: {.schritt zeige="global dof plokal"}
 ### Global und lokal
 
 Damit gibt es zwei Beschreibungen desselben Elements:
 
 - **global** $\mathbf{p}^e$ mit vier Einträgen: So werden die Elemente zusammengebaut.
-- **lokal** $\mathbf{p}_\mathrm{L}^e$ mit zwei Einträgen: Nur das dehnt den Stab, und dafür kennen wir
-  $\mathbf{K}_\mathrm{L}^e$.
+- **lokal** $\mathbf{p}_\mathrm{L}^e$ mit zwei Einträgen (hellgrün, in Stabrichtung): Nur das dehnt den Stab, und
+  dafür kennen wir $\mathbf{K}_\mathrm{L}^e$.
 
 Gesucht ist der Zusammenhang: Um wie viel wird der Stab länger, wenn sich seine Knoten um $p_1^e \dots p_4^e$
 verschieben? Das klären wir an den Verschiebungen.
@@ -300,8 +335,6 @@ $$
   also egal.
 
 ```mathematica
-KLe = Subscript[Em, e] Subscript[A, e]/
-    Subscript[L, e] {{1, -1}, {-1, 1}};
 Ke = Transpose[Te] . KLe . Te;
 Ke // MatrixForm
 ```
@@ -356,8 +389,23 @@ Die Elementsteifigkeitsmatrix verbindet beide: $\mathbf{K}^e\,\mathbf{p}^e = \ma
 - Geometrie und Material: $L^e$, $\alpha^e$, $E^e$, $A^e$; $\alpha^e$ vom Anfangs- zum Endknoten.
 - Globale Freiheitsgrade und Kräfte: $\mathbf{p}^e$ und $\mathbf{q}^e$, je vier Einträge.
 - Transformation auf die Stabachse: $\mathbf{p}_\mathrm{L}^e = \mathbf{T}^e\mathbf{p}^e$.
+- Grundlage: lineares Stabelement mit zwei Knoten, Ansatzfunktionen $\mathbf{N}^e$ und
+  $\mathbf{K}_\mathrm{L}^e$ in Stabrichtung.
 - Steifigkeit: $\mathbf{K}^e = \mathbf{T}^{e\mathsf{T}}\mathbf{K}_\mathrm{L}^e\mathbf{T}^e$, für jeden Stab dieselbe
   Formel, nur mit eigenem $L^e$, $\alpha^e$, $E^e$, $A^e$.
+- Auswerten: erst auf die Stabachse transformieren, dann ableiten,
+
+$$
+u^e(x^e) = \mathbf{N}^e\,\mathbf{T}^e\,\mathbf{p}^e,
+\qquad
+\varepsilon^e = \frac{\mathrm{d}u^e}{\mathrm{d}x^e} = \mathbf{N}^e{}'\,\mathbf{T}^e\,\mathbf{p}^e
+$$
+
+$$
+\sigma^e = E^e\varepsilon^e,
+\qquad
+S^e = A^e\sigma^e
+$$
 
 Dieses Bild steht auch in den Hinweisen der Übungen.
 :::
@@ -566,21 +614,23 @@ $$
 \mathbf{p}_\mathrm{L}^{(2)} = \frac{FL}{EA}\begin{pmatrix} -2 \\ 0 \end{pmatrix}
 $$
 
-Stab 1 wird länger, Stab 2 kürzer. Danach geht es weiter wie in Vorlesung 3: Dehnung, Spannung, Stabkraft,
+Stab 1 wird länger, Stab 2 kürzer. Jetzt wirken die Ansatzfunktionen des linearen Stabelements: Die Dehnung ist die
+Ableitung der Verschiebung längs des Stabes, danach folgen Spannung und Stabkraft:
 
 $$
 \begin{aligned}
-\sigma^e &= E^e\,\mathbf{N}^e{}'\,\mathbf{T}^e\,\boldsymbol{\Lambda}^e\,\mathbf{p}_{sys} \\
-S^e &= A^e\,\sigma^e
+u^e(x^e) &= \mathbf{N}^e\,\mathbf{p}_\mathrm{L}^e \\
+\varepsilon^e &= \frac{\mathrm{d}u^e}{\mathrm{d}x^e} = \mathbf{N}^e{}'\,\mathbf{T}^e\,\boldsymbol{\Lambda}^e\,\mathbf{p}_{sys} \\
+\sigma^e &= E^e\,\varepsilon^e, \qquad S^e = A^e\,\sigma^e
 \end{aligned}
 $$
 
 ::: {.links}
 ```mathematica
 pL = Table[Te . Subscript[Λ, e] . plsg, {e, nel}] /. datafe // Simplify
-Ne = {Subscript[x, e]/Subscript[L, e], 1 - Subscript[x, e]/Subscript[L, e]};
-sige = Table[Subscript[Em, e] D[Ne, Subscript[x, e]] . Te .
+epse = Table[D[Ne, Subscript[x, e]] . Te .
        Subscript[Λ, e] . plsg, {e, nel}] /. datafe // Simplify
+sige = Table[Subscript[Em, e] epse[[e]], {e, nel}] /. datafe // Simplify
 Se = Table[Subscript[A, e] sige[[e]], {e, nel}] /. datafe // Simplify
 {sige, Se} /. data // N
 ```
@@ -776,13 +826,16 @@ Nullstab? Wie ändert sich die Verschiebung von $K$, wenn der Schrägstab flache
 ::: {.schritt zeige="element"}
 ### Das Fachwerkstab-Element
 
-- Lineares Stabelement, gedreht um $\alpha^e$ (von der globalen $x$-Achse zur Stabachse, Anfang → Ende).
+- Grundlage: lineares Stabelement mit zwei Knoten, $\mathbf{N}^e = (x^e/L^e,\ 1 - x^e/L^e)$,
+  $\mathbf{K}_\mathrm{L}^e = \frac{E^eA^e}{L^e}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$, gedreht um $\alpha^e$
+  (von der globalen $x$-Achse zur Stabachse, Anfang → Ende).
 - Vier globale Freiheitsgrade: $p_1^e$, $p_3^e$ am Ende ($x$, $y$), $p_2^e$, $p_4^e$ am Anfang.
 - Kleine Verschiebungen: Nur die Projektion auf die Stabachse dehnt den Stab,
   $\mathbf{p}_\mathrm{L}^e = \mathbf{T}^e\mathbf{p}^e$.
 - $\mathbf{K}^e = \mathbf{T}^{e\mathsf{T}}\mathbf{K}_\mathrm{L}^e\mathbf{T}^e$, $4 \times 4$, mit $c^2$, $cs$, $s^2$.
-- Spannung und Stabkraft:
-  $\sigma^e = E^e\,\mathbf{N}^e{}'\,\mathbf{T}^e\boldsymbol{\Lambda}^e\mathbf{p}_{sys}$, $S^e = A^e\sigma^e$.
+- Auswerten: Dehnung als Ableitung der Verschiebung nach der Transformation auf den Stab,
+  $\varepsilon^e = \mathbf{N}^e{}'\,\mathbf{T}^e\boldsymbol{\Lambda}^e\mathbf{p}_{sys}$, dann $\sigma^e = E^e\varepsilon^e$,
+  $S^e = A^e\sigma^e$.
 :::
 
 ::: {.schritt zeige="element ablauf"}
@@ -794,7 +847,7 @@ Nullstab? Wie ändert sich die Verschiebung von $K$, wenn der Schrägstab flache
 4. $\boldsymbol{\Lambda}^e$ ($4 \times n$): welcher Systemfreiheitsgrad zu welchem Elementfreiheitsgrad gehört.
 5. $\mathbf{K}_{sys} = \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{K}^e\boldsymbol{\Lambda}^e$.
 6. Lager einsetzen (oder Lagerzeilen streichen) und lösen.
-7. Je Stab $\mathbf{p}_\mathrm{L}^e$, Spannung und Stabkraft.
+7. Je Stab $\mathbf{p}_\mathrm{L}^e$, Dehnung $\varepsilon^e = \mathbf{N}^e{}'\mathbf{p}_\mathrm{L}^e$, Spannung und Stabkraft.
 :::
 
 ::: {.schritt zeige="element ablauf exakt"}

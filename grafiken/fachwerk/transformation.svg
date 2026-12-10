@@ -10,7 +10,7 @@
 <text x="160" y="509.44" fill="#444444" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="'Source Sans Pro','Helvetica Neue',Arial,sans-serif" font-size="16" text-anchor="start" xml:space="preserve"><tspan>linker Knoten festgehalten</tspan></text>
 </g>
 <g inkscape:groupmode="layer" id="verformt" inkscape:label="02 Neue Lage, verformter Stab" data-ebene="verformt">
-<path d="M 130,470 L 552.39,105" fill="none" stroke="#d40000" stroke-width="2.4" stroke-linecap="butt" stroke-dasharray="9 5"/>
+<g opacity="0.5"><path d="M 132.94,473.4 L 555.33,108.4 L 549.45,101.6 L 127.06,466.6 Z" fill="#e6e6e6" stroke="#000000" stroke-width="1.25" stroke-linejoin="round"/></g>
 <circle cx="552.39" cy="105" r="4.6" fill="#ffffff" stroke="#000000" stroke-width="1.25"/>
 <text x="568.39" y="106.44" fill="#444444" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="'Source Sans Pro','Helvetica Neue',Arial,sans-serif" font-size="16" text-anchor="start" xml:space="preserve"><tspan>neue Lage</tspan></text>
 </g>

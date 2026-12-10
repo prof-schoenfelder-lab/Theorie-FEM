@@ -286,7 +286,7 @@ def element():
     e.append(_dof(xa, ya, "p_{2,L}^e", 0, 55, -1, 0.5, 30))
     e.append(_dof(xb, ya, "p_{1,L}^e", 0, 55, -1, 0.5, 30))
     e.append(mass(xa, ya + 18, xb, ya + 18, "L^e", abstand=-34))
-    e.append(notiz(xa, ya - 62, ["Normalkraftstab (Vorlesung 3): lokal, zwei Freiheitsgrade"], "#444444", 16))
+    e.append(notiz(xa, ya - 62, ["lineares Stabelement mit zwei Knoten: lokal, zwei Freiheitsgrade"], "#444444", 16))
 
     e = abb.ebene("drehen", "Drehen")
     e.append(pfeil(270, 160, 300, 245, GRAU, 1.4, (10, 7)))
@@ -303,6 +303,13 @@ def element():
     e.append(_dof(*P2, "p_4^e", 90, 55, -1, 0.8, 12))
     e.append(_dof(*P1, "p_1^e", 0, 55, 1, 0.8, 18))
     e.append(_dof(*P1, "p_3^e", 90, 55, -1, 0.8, 12))
+
+    e = abb.ebene("plokal", "Lokale Freiheitsgrade in Stabrichtung")
+    wa = math.degrees(EL_A)
+    e.append(freiheitsgrad(*P2, "p_{2,L}^e", wa, 60, label_seite=-1, label_pos=1.4, label_abstand=20,
+                           farbe="#689f38"))
+    e.append(freiheitsgrad(*P1, "p_{1,L}^e", wa, 60, label_seite=0, label_pos=0.9, label_abstand=16,
+                           farbe="#689f38"))
 
     e = abb.ebene("kraefte", "Knotenkräfte")
     e.append(kraft(P2[0] - 10, P2[1], 0, "q_2^e", laenge=55, ziehend=False, kraeftig=True, label_seite=-1, label_pos=0.85))
@@ -345,7 +352,7 @@ def transformation():
     e.append(notiz(P2[0] + 30, P2[1] + 34, ["linker Knoten festgehalten"], "#444444", 16))
 
     e = abb.ebene("verformt", "Neue Lage, verformter Stab")
-    e.append(linie(*P2, *P1n, ROT, 2.4, "9 5"))
+    e.append('<g opacity="0.5">' + _stab(P2, P1n, 9) + '</g>')   # verformt: der normale Stab, leicht transparent
     e.append(kreis(*P1n, 4.6))
     e.append(notiz(P1n[0] + 16, P1n[1] - 4, ["neue Lage"], "#444444", 16))
 

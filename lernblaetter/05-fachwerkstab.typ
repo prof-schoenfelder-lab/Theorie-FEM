@@ -18,8 +18,7 @@ Transformationsmatrix, eine $4 times 4$-Steifigkeitsmatrix.
     $ KL^e = (E^e A^e) / L^e mat(1, -1; -1, 1) $,
     $ mK^e = mT^(e #T) KL^e mT^e = (E^e A^e) / L^e mat(c^2, -c^2, c s, -c s; -c^2, c^2, -c s, c s;
       c s, -c s, s^2, -s^2; -c s, c s, -s^2, s^2) $)
-  #text(size: 9pt)[lokal $2 times 2$ (Vorlesung 3), global $4 times 4$; $c = cos alpha^e$, $s = sin alpha^e$;
-    $alpha^e$ von der globalen $x$-Achse zur Stabachse, Anfangs- → Endknoten]
+  #text(size: 9pt)[$KL^e$: lineares Stabelement mit zwei Knoten; $c = cos alpha^e$, $s = sin alpha^e$; $alpha^e$ von $x$ zur Stabachse, Anfang → Ende]
 ]
 
 #v(1fr)
@@ -28,8 +27,9 @@ Transformationsmatrix, eine $4 times 4$-Steifigkeitsmatrix.
   [
     Ende: $p_1^e$ ($x$), $p_3^e$ ($y$); Anfang: $p_2^e$ ($x$), $p_4^e$ ($y$).
     $ vp^e = mat(p_1^e, p_2^e, p_3^e, p_4^e)^#T $
-    Lokal, in Stabrichtung, nur zwei (dazu gehört $KL^e$ oben):
-    $ pL^e = mat(p_(1,upright(L))^e, p_(2,upright(L))^e)^#T $
+    Lokal, in Stabrichtung: das lineare Stabelement mit zwei Knoten,
+    $ pL^e = mat(p_(1,upright(L))^e, p_(2,upright(L))^e)^#T, quad u^e (x^e) = vN^e pL^e, quad
+      vN^e = mat(x^e / L^e, 1 - x^e / L^e) $
   ])
 
 #v(1fr)
@@ -68,9 +68,9 @@ Transformationsmatrix, eine $4 times 4$-Steifigkeitsmatrix.
   [
     Systemverschiebungen holen, auf die Stabachse projizieren:
     $ pL^e = mT^e Lam^e ps $
-    Dehnung konstant im Element, dann Spannung und Stabkraft:
-    $ epsilon^e = (p_(1,upright(L))^e - p_(2,upright(L))^e) / L^e, quad sigma^e = E^e epsilon^e,
-      quad S^e = A^e sigma^e $
+    Dehnung = Ableitung der Verschiebung längs des Stabes:
+    $ epsilon^e = (dif u^e) / (dif x^e) = vN^(e prime) pL^e = (p_(1,upright(L))^e - p_(2,upright(L))^e) / L^e $
+    $ sigma^e = E^e epsilon^e, quad S^e = A^e sigma^e $
   ],
   [
     Direkt aus den globalen Verschiebungen:
