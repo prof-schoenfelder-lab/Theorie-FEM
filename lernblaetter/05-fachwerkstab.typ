@@ -69,7 +69,7 @@ Transformationsmatrix, eine $4 times 4$-Steifigkeitsmatrix.
     Systemverschiebungen holen, auf die Stabachse projizieren:
     $ pL^e = mT^e Lam^e ps $
     Dehnung = Ableitung der Verschiebung längs des Stabes:
-    $ epsilon^e = (dif u^e) / (dif x^e) = vN^(e prime) pL^e = (p_(1,upright(L))^e - p_(2,upright(L))^e) / L^e $
+    $ epsilon^e = (dif u^e) / (dif x^e) = vN^(e prime) pL^e = vN^(e prime) mT^e Lam^e ps $
     $ sigma^e = E^e epsilon^e, quad S^e = A^e sigma^e $
   ],
   [
