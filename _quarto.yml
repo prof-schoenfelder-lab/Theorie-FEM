@@ -39,6 +39,8 @@ website:
             text: "3 · Normalkraftstab: von Ritz zur FEM"
           - href: vorlesung/04-stabelement.qmd
             text: "4 · Stabelement: quadratischer Ansatz und Eigengewicht"
+          - href: vorlesung/05-fachwerkstab.qmd
+            text: "5 · Fachwerkstab: das Stabelement in der Ebene"
       - text: Beispiele
         menu:
           - href: beispiele/federsystem/index.html
@@ -53,6 +55,8 @@ website:
             text: "Konischer Stab: lineare und quadratische Elemente"
           - href: beispiele/stab-eigengewicht/index.html
             text: "Hängender Stab unter Eigengewicht"
+          - href: beispiele/fachwerk-konsole/index.html
+            text: "Wandkonsole: Fachwerk mit Stabelementen"
       - href: spickzettel.qmd
         text: Spickzettel
     right:

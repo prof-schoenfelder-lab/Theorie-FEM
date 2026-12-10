@@ -62,6 +62,11 @@ BILDER = {
     "v4-skizze-konstant": ("grafiken/stabelement/lasten-skizzen.svg", ["konstant"], "28 18 310 74"),
     "v4-skizze-linear": ("grafiken/stabelement/lasten-skizzen.svg", ["linear"], "-40 0 380 92"),
     "v4-haengend": ("grafiken/stabelement/eigengewicht.svg", ["system", "modell", "knotenlasten"], "20 50 390 480"),
+    # V5
+    "v5-element": ("grafiken/fachwerk/element.svg", ["global", "dof"], "20 290 545 330"),
+    "v5-projektion": ("grafiken/fachwerk/transformation.svg", ["stab", "verformt", "projektion", "verschiebung", "anteile"],
+                      "90 80 640 450"),
+    "v5-konsole": ("grafiken/fachwerk/konsole.svg", ["system", "last", "modell"], "20 250 580 420"),
 }
 
 

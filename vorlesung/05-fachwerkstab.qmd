@@ -1,0 +1,843 @@
+---
+title: "Fachwerkstab: das Stabelement in der Ebene"
+pagetitle: "Fachwerkstab: das Stabelement in der Ebene"
+subtitle: "Theorie der Finite-Elemente-Methode · Vorlesung 5"
+page-layout: full
+---
+
+::: {.merke}
+**Worum geht es?** Bisher lagen alle Stäbe auf einer Linie, jeder Knoten hatte einen Freiheitsgrad. Im **Fachwerk**
+liegen die Stäbe kreuz und quer in der Ebene, jeder Knoten verschiebt sich waagerecht **und** senkrecht. Wir drehen
+das Stabelement aus Vorlesung 3 in die Ebene: Es bekommt vier Freiheitsgrade, eine Transformationsmatrix
+$\mathbf{T}^e$ und eine $4 \times 4$-Steifigkeitsmatrix. Der Ablauf der FEM bleibt derselbe.
+:::
+
+## Vom Stab zum Fachwerk
+
+:::: {.scrolly svg="../grafiken/fachwerk/einstieg.svg"}
+
+::: {.schritt zeige="fachwerk"}
+### Ein Fachwerk
+
+Ein Fachwerk besteht aus geraden Stäben, die in **Gelenken** verbunden sind. Die Lasten greifen nur an den Knoten
+an. Dann trägt jeder Stab nur eine **Normalkraft**, die Stabkraft $S^e$, Zug oder Druck. Biegung gibt es nicht.
+
+Aus der Technischen Mechanik kennen Sie das Knotenschnittverfahren und das Ritterschnittverfahren. Beide brauchen
+ein **statisch bestimmtes** Fachwerk. Die FEM rechnet jedes Fachwerk, auch statisch unbestimmte, und liefert die
+Verschiebungen gleich mit.
+:::
+
+::: {.schritt zeige="fachwerk ein_stab" dimmen="fachwerk"}
+### Ein Stab herausgegriffen
+
+Jeder Stab ist ein Normalkraftstab mit $E^e$, $A^e$ und $L^e$, also genau das lineare Stabelement aus Vorlesung 3.
+Ein Element je Stab reicht: Ohne Last im Stab ist die Normalkraft konstant, die Verschiebung linear, und genau das
+kann das lineare Element.
+
+Neu ist nur: Der Stab liegt **schräg** in der Ebene, unter dem Winkel $\alpha^e$.
+:::
+
+::: {.schritt zeige="stab_v3"}
+### Das Element aus Vorlesung 3
+
+Das Stabelement aus Vorlesung 3 hat zwei Freiheitsgrade **in Stabrichtung**: $p_2^e$ am linken, $p_1^e$ am rechten
+Knoten. Die Steifigkeitsmatrix kennen wir:
+
+$$
+\mathbf{K}^e = \frac{E^e A^e}{L^e}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+$$
+
+Solange alle Stäbe auf einer Linie liegen, reicht das.
+:::
+
+::: {.schritt zeige="stab_v3 gedreht"}
+### Im Fachwerk: gedreht
+
+Im Fachwerk treffen sich an einem Knoten Stäbe mit **verschiedenen** Richtungen. Eine Verschiebung in Richtung des
+einen Stabes ist für den anderen schräg. Die Knoten brauchen deshalb Freiheitsgrade in **festen, globalen**
+Richtungen: waagerecht ($x$) und senkrecht ($y$).
+
+Jeder Knoten hat zwei Freiheitsgrade, das Element also **vier**. Wie hängen sie mit den zwei Verschiebungen in
+Stabrichtung zusammen? Das klären wir jetzt.
+:::
+
+::::
+
+## Neue Freiheitsgrade
+
+:::: {.scrolly svg="../grafiken/fachwerk/element.svg"}
+
+::: {.schritt zeige="lokal"}
+### Lokal: der bekannte Stab
+
+Im **lokalen** Koordinatensystem des Stabes zeigt $x^e$ vom Anfangs- zum Endknoten. Die Verschiebungen in
+Stabrichtung heißen jetzt $p_{1,\mathrm{L}}^e$ (Ende) und $p_{2,\mathrm{L}}^e$ (Anfang), der Index $\mathrm{L}$ steht
+für lokal:
+
+$$
+\mathbf{p}_\mathrm{L}^e = \begin{pmatrix} p_{1,\mathrm{L}}^e \\ p_{2,\mathrm{L}}^e \end{pmatrix},
+\qquad
+\mathbf{K}_\mathrm{L}^e = \frac{E^e A^e}{L^e}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+$$
+
+Das ist das Element aus Vorlesung 3, nur umbenannt.
+:::
+
+::: {.schritt zeige="lokal drehen" dimmen="lokal"}
+### Drehen um $\alpha^e$
+
+Wir drehen den Stab um den Winkel $\alpha^e$. Gemessen wird von der globalen $x$-Achse zur Stabachse, gegen den
+Uhrzeigersinn, und die Stabachse zeigt vom **Anfangs- zum Endknoten**. Welcher Knoten Anfang ist, legen wir für
+jeden Stab einmal fest.
+:::
+
+::: {.schritt zeige="global"}
+### Das Element in der Ebene
+
+Jetzt liegt das Element schräg in der Ebene, mit
+
+- Länge $L^e$, Elastizitätsmodul $E^e$, Querschnitt $A^e$,
+- Winkel $\alpha^e$ zur globalen $x$-Achse,
+- lokaler Koordinate $x^e$ vom Anfangs- zum Endknoten.
+
+Innen ist es weiterhin der Normalkraftstab: Er kann sich nur **in Stabrichtung** dehnen.
+:::
+
+::: {.schritt zeige="global dof"}
+### Vier globale Freiheitsgrade
+
+Im Fachwerk treffen sich Stäbe mit verschiedenen Richtungen. Die Knoten bekommen deshalb Freiheitsgrade in **festen,
+globalen** Richtungen: waagerecht und senkrecht. Die Nummern folgen dem Element aus Vorlesung 3: ungerade am Ende,
+gerade am Anfang, erst $x$, dann $y$.
+
+| | Ende | Anfang |
+|:--|:-:|:-:|
+| waagerecht ($x$) | $p_1^e$ | $p_2^e$ |
+| senkrecht ($y$) | $p_3^e$ | $p_4^e$ |
+
+$$
+\mathbf{p}^e = \begin{pmatrix} p_1^e & p_2^e & p_3^e & p_4^e \end{pmatrix}^\mathsf{T}
+$$
+
+Mit $\alpha^e = 0$ sind $p_1^e$ und $p_2^e$ genau die Freiheitsgrade aus Vorlesung 3.
+:::
+
+::: {.schritt zeige="global dof"}
+### Global und lokal
+
+Damit gibt es zwei Beschreibungen desselben Elements:
+
+- **global** $\mathbf{p}^e$ mit vier Einträgen: So werden die Elemente zusammengebaut.
+- **lokal** $\mathbf{p}_\mathrm{L}^e$ mit zwei Einträgen: Nur das dehnt den Stab, und dafür kennen wir
+  $\mathbf{K}_\mathrm{L}^e$.
+
+Gesucht ist der Zusammenhang: Um wie viel wird der Stab länger, wenn sich seine Knoten um $p_1^e \dots p_4^e$
+verschieben? Das klären wir an den Verschiebungen.
+:::
+
+::::
+
+## Kleine Verschiebungen: Projektion auf die Stabachse
+
+:::: {.scrolly svg="../grafiken/fachwerk/transformation.svg"}
+
+::: {.schritt zeige="stab"}
+### Wie lang wird der Stab?
+
+Wir halten den Anfangsknoten fest und verschieben nur das Ende. Für die Dehnung zählt nur, wie sich die **Länge**
+des Stabes ändert.
+:::
+
+::: {.schritt zeige="stab verformt"}
+### Die neue Lage
+
+Der Endknoten wandert an eine neue Lage. Der verformte Stab verbindet den festen Anfangsknoten mit ihr: Er ist ein
+wenig länger und ein wenig gedreht.
+
+In der Zeichnung ist die Verschiebung stark übertrieben. Im echten Bauteil ist sie winzig gegenüber $L^e$,
+typischerweise Bruchteile eines Promille.
+:::
+
+::: {.schritt zeige="stab verformt kreis"}
+### Kreisbahn und Tangente
+
+Dreht sich der Stab nur, ohne seine Länge zu ändern, läuft der Endknoten auf einem **Kreis** um den Anfangsknoten.
+Für **kleine** Verschiebungen ersetzen wir den Kreis durch seine **Tangente**, und die steht senkrecht auf der
+Stabachse.
+
+Eine Verschiebung längs der Tangente dreht den Stab also nur, sie dehnt ihn nicht. Diese **geometrische
+Linearisierung** steckt in jeder linearen FE-Rechnung.
+
+::: {.vertiefung titel="Ausführlicher: wie groß ist der Fehler?"}
+Die exakte neue Länge ist
+$L' = \sqrt{(L^e\cos\alpha^e + p_1^e)^2 + (L^e\sin\alpha^e + p_3^e)^2}$. Entwickelt man sie nach den
+Verschiebungen, bleibt
+
+$$
+L' - L^e = p_1^e\cos\alpha^e + p_3^e\sin\alpha^e + \frac{(p_\perp^e)^2}{2L^e} + \dots
+$$
+
+mit dem Queranteil $p_\perp^e = -p_1^e\sin\alpha^e + p_3^e\cos\alpha^e$. Der letzte Term ist gegenüber dem ersten
+um den Faktor $p_\perp^e/L^e$ kleiner, also bei $L^e = 1000\,\text{mm}$ und $1\,\text{mm}$ Verschiebung etwa
+tausendmal. Erst bei großen Verschiebungen (Seile, dünne Stäbe beim Knicken) muss man ihn mitnehmen, dann wird die
+Rechnung **geometrisch nichtlinear**.
+:::
+:::
+
+::: {.schritt zeige="stab verformt kreis projektion"}
+### Die Verlängerung $p_{1,\mathrm{L}}^e$
+
+Wir zerlegen den Weg zur neuen Lage in einen Anteil **quer** zur Stabachse (parallel zur Tangente, er dreht nur) und
+einen Anteil **längs** der Stabachse. Nur dieser verlängert den Stab: Er ist die lokale Verschiebung
+$p_{1,\mathrm{L}}^e$.
+
+Geometrisch ist das die **Projektion** der neuen Lage auf die verlängerte Stabachse, senkrecht zur Achse, also
+parallel zur Tangente.
+:::
+
+::: {.schritt zeige="stab verformt projektion verschiebung"}
+### Die Verschiebungen $p_1^e$ und $p_3^e$
+
+Dieselbe neue Lage erreicht man in den **globalen** Freiheitsgraden: $p_1^e$ waagerecht, dann $p_3^e$ senkrecht.
+Beides beschreibt dieselbe Verschiebung des Endknotens.
+
+Wie groß ist $p_{1,\mathrm{L}}^e$, ausgedrückt durch $p_1^e$ und $p_3^e$?
+:::
+
+::: {.schritt zeige="stab verformt projektion verschiebung anteile"}
+### Die Anteile von $p_1^e$ und $p_3^e$
+
+Wir projizieren jeden Anteil einzeln auf die Stabachse:
+
+- $p_1^e$ (waagerecht) liegt unter dem Winkel $\alpha^e$ zur Achse und trägt $p_1^e\cos\alpha^e$ bei.
+- $p_3^e$ (senkrecht) schließt mit der Tangente den Winkel $\alpha^e$ ein, mit der Achse also $90° - \alpha^e$.
+  Er trägt $p_3^e\sin\alpha^e$ bei.
+
+$$
+p_{1,\mathrm{L}}^e = p_1^e\cos\alpha^e + p_3^e\sin\alpha^e
+$$
+
+Für den Anfangsknoten gilt dasselbe mit $p_2^e$ und $p_4^e$. Probe: Bei $\alpha^e = 0$ zählt nur $p_1^e$, bei
+$\alpha^e = 90°$ nur $p_3^e$.
+:::
+
+::: {.schritt zeige="stab verformt projektion verschiebung anteile"}
+### Die Transformationsmatrix
+
+Beide Knoten zusammen in Matrixform:
+
+$$
+\begin{aligned}
+p_{1,\mathrm{L}}^e &= p_1^e\cos\alpha^e + p_3^e\sin\alpha^e \\
+p_{2,\mathrm{L}}^e &= p_2^e\cos\alpha^e + p_4^e\sin\alpha^e
+\end{aligned}
+$$
+
+$$
+\mathbf{p}_\mathrm{L}^e = \mathbf{T}^e\,\mathbf{p}^e,
+\qquad
+\mathbf{T}^e = \begin{pmatrix} \cos\alpha^e & 0 & \sin\alpha^e & 0 \\ 0 & \cos\alpha^e & 0 & \sin\alpha^e \end{pmatrix}
+$$
+
+Die $2 \times 4$-**Transformationsmatrix** $\mathbf{T}^e$ macht aus den vier globalen Verschiebungen die zwei lokalen.
+
+```mathematica
+Te = {{Cos[Subscript[α, e]], 0,
+    Sin[Subscript[α, e]], 0},
+   {0, Cos[Subscript[α, e]], 0,
+    Sin[Subscript[α, e]]}};
+```
+:::
+
+::::
+
+## Die Elementsteifigkeitsmatrix
+
+:::: {.scrolly svg="../grafiken/fachwerk/element.svg"}
+
+::: {.schritt zeige="global dof trafo"}
+### Über die Energie
+
+Die innere Energie des Stabes hängt nur von seiner Dehnung ab, also von $\mathbf{p}_\mathrm{L}^e$. Aus Vorlesung 3:
+
+$$
+\Pi_i^e = \frac12\,\mathbf{p}_\mathrm{L}^{e\mathsf{T}}\,\mathbf{K}_\mathrm{L}^e\,\mathbf{p}_\mathrm{L}^e
+$$
+
+Wir setzen $\mathbf{p}_\mathrm{L}^e = \mathbf{T}^e\mathbf{p}^e$ ein. Transponiert kehrt sich die Reihenfolge um,
+$\mathbf{p}_\mathrm{L}^{e\mathsf{T}} = \mathbf{p}^{e\mathsf{T}}\mathbf{T}^{e\mathsf{T}}$:
+
+$$
+\Pi_i^e = \frac12\,\mathbf{p}^{e\mathsf{T}}\,
+\underbrace{\mathbf{T}^{e\mathsf{T}}\,\mathbf{K}_\mathrm{L}^e\,\mathbf{T}^e}_{\mathbf{K}^e}\,\mathbf{p}^e
+$$
+
+Das ist dieselbe Form wie in Vorlesung 3, jetzt in den globalen Freiheitsgraden. Die Matrix in der Mitte ist die
+Elementsteifigkeitsmatrix.
+:::
+
+::: {.schritt zeige="global dof trafo steifigkeit"}
+### Ausmultipliziert
+
+$(4 \times 2)$ mal $(2 \times 2)$ mal $(2 \times 4)$ ergibt $4 \times 4$. Mit $c = \cos\alpha^e$ und
+$s = \sin\alpha^e$:
+
+$$
+\mathbf{K}^e = \frac{E^e A^e}{L^e}
+\begin{pmatrix}
+c^2 & -c^2 & cs & -cs \\
+-c^2 & c^2 & -cs & cs \\
+cs & -cs & s^2 & -s^2 \\
+-cs & cs & -s^2 & s^2
+\end{pmatrix}
+$$
+
+- Die vier $2 \times 2$-Blöcke haben alle die Form der Matrix aus Vorlesung 3, gewichtet mit $c^2$, $cs$ und $s^2$.
+- Symmetrisch, wie jede Steifigkeitsmatrix.
+- Eine starre Verschiebung kostet keine Energie: Die Zeilensummen in den $x$-Spalten und in den $y$-Spalten sind
+  null.
+- Mit $\alpha^e + 180°$ wechseln $c$ und $s$ beide das Vorzeichen, die Produkte nicht. Die Richtung des Stabes ist
+  also egal.
+
+```mathematica
+KLe = Subscript[Em, e] Subscript[A, e]/
+    Subscript[L, e] {{1, -1}, {-1, 1}};
+Ke = Transpose[Te] . KLe . Te;
+Ke // MatrixForm
+```
+:::
+
+::: {.schritt zeige="global dof trafo steifigkeit"}
+### Probe: waagerecht und senkrecht
+
+Mit $\alpha^e = 0$ ist $c = 1$, $s = 0$. Nur der Block oben links bleibt, die Matrix aus Vorlesung 3:
+
+$$
+\mathbf{K}^e = \frac{E^e A^e}{L^e}
+\begin{pmatrix}
+1 & -1 & 0 & 0 \\
+-1 & 1 & 0 & 0 \\
+0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0
+\end{pmatrix}
+$$
+
+Die Zeilen von $p_3^e$ und $p_4^e$ sind **null**: Quer zur Achse hat der Stab keine Steifigkeit, er dreht sich
+einfach. Mit $\alpha^e = 90°$ ist es umgekehrt, nur der $s^2$-Block unten rechts bleibt.
+
+```mathematica
+Ke /. Subscript[α, e] -> 0 // MatrixForm
+Ke /. Subscript[α, e] -> Pi/2 // MatrixForm
+```
+:::
+
+::::
+
+## Das Fachwerkstab-Element
+
+:::: {.scrolly svg="../grafiken/fachwerk/element.svg"}
+
+::: {.schritt zeige="global dof kraefte"}
+### Knotenkräfte
+
+Zu jedem Freiheitsgrad gehört eine Knotenkraft in **derselben Richtung**: $q_1^e$ und $q_2^e$ waagerecht nach rechts,
+$q_3^e$ und $q_4^e$ senkrecht nach oben.
+
+$$
+\mathbf{q}^e = \begin{pmatrix} q_1^e & q_2^e & q_3^e & q_4^e \end{pmatrix}^\mathsf{T}
+$$
+
+Die Elementsteifigkeitsmatrix verbindet beide: $\mathbf{K}^e\,\mathbf{p}^e = \mathbf{q}^e$.
+:::
+
+::: {.schritt zeige="global dof kraefte vektoren trafo steifigkeit"}
+### Das Element auf einen Blick
+
+- Geometrie und Material: $L^e$, $\alpha^e$, $E^e$, $A^e$; $\alpha^e$ vom Anfangs- zum Endknoten.
+- Globale Freiheitsgrade und Kräfte: $\mathbf{p}^e$ und $\mathbf{q}^e$, je vier Einträge.
+- Transformation auf die Stabachse: $\mathbf{p}_\mathrm{L}^e = \mathbf{T}^e\mathbf{p}^e$.
+- Steifigkeit: $\mathbf{K}^e = \mathbf{T}^{e\mathsf{T}}\mathbf{K}_\mathrm{L}^e\mathbf{T}^e$, für jeden Stab dieselbe
+  Formel, nur mit eigenem $L^e$, $\alpha^e$, $E^e$, $A^e$.
+
+Dieses Bild steht auch in den Hinweisen der Übungen.
+:::
+
+::::
+
+## Beispiel: Wandkonsole
+
+:::: {.scrolly svg="../grafiken/fachwerk/konsole.svg"}
+
+::: {.schritt zeige="system last" zoom="0 180 600 500"}
+### Das System
+
+Eine Konsole aus zwei Stäben ist an einer Wand angelenkt. Stab 1 ist waagerecht, Stab 2 schräg unter $45°$. Am
+freien Knoten $K$ hängt die Last $F$.
+
+**Gegeben:** $E = 210\,000\,\text{MPa}$, $A = 100\,\text{mm}^2$ (beide Stäbe), $L = 1000\,\text{mm}$,
+$F = 10\,\text{kN}$
+
+**Gesucht:** Verschiebung von $K$, Lagerkräfte, Stabkräfte und Spannungen.
+:::
+
+::: {.schritt zeige="system last modell" zoom="0 180 600 500"}
+### FE-Modell
+
+Drei Knoten, zwei Elemente, ein Element je Stab. Jeder Knoten bekommt zwei Freiheitsgrade, zusammen **sechs**:
+
+| Knoten | $x$ | $y$ |
+|:-:|:-:|:-:|
+| $B$ (unten) | $p_1$ | $p_2$ |
+| $A$ (oben) | $p_3$ | $p_4$ |
+| $K$ (frei) | $p_5$ | $p_6$ |
+
+Die Elementrichtung legen wir von der Wand zum Knoten $K$:
+
+| Element | Anfang → Ende | $L^e$ | $\alpha^e$ |
+|:-:|:-:|:-:|:-:|
+| 1 | $A \to K$ | $L$ | $0$ |
+| 2 | $B \to K$ | $\sqrt2\,L$ | $45°$ |
+
+::: {.links}
+```mathematica
+data = {Em -> 210000, A -> 100, L -> 1000, F -> 10000};
+nel = 2;
+datafe = {
+   Subscript[Em, 1] -> Em, Subscript[A, 1] -> A,
+   Subscript[L, 1] -> L, Subscript[α, 1] -> 0,
+   Subscript[Em, 2] -> Em, Subscript[A, 2] -> A,
+   Subscript[L, 2] -> Sqrt[2] L, Subscript[α, 2] -> Pi/4};
+psys = {p1, p2, p3, p4, p5, p6};
+```
+:::
+:::
+
+::: {.schritt zeige="system last modell" zoom="0 180 600 500"}
+### Inzidenzmatrizen
+
+Die Elementfreiheitsgrade $(p_1^e, p_2^e, p_3^e, p_4^e)$ sind $(x_\text{Ende}, x_\text{Anfang}, y_\text{Ende},
+y_\text{Anfang})$. Das Ende ist bei beiden Elementen der Knoten $K$:
+
+$$
+\begin{aligned}
+\mathbf{p}^{(1)} &= \begin{pmatrix} p_5 & p_3 & p_6 & p_4 \end{pmatrix}^\mathsf{T} \\
+\mathbf{p}^{(2)} &= \begin{pmatrix} p_5 & p_1 & p_6 & p_2 \end{pmatrix}^\mathsf{T}
+\end{aligned}
+$$
+
+$\boldsymbol{\Lambda}^e$ hat jetzt **vier** Zeilen und sechs Spalten, eine $1$ je Zeile:
+
+$$
+\boldsymbol{\Lambda}^{(1)} = \begin{pmatrix}
+0&0&0&0&1&0 \\ 0&0&1&0&0&0 \\ 0&0&0&0&0&1 \\ 0&0&0&1&0&0
+\end{pmatrix}
+$$
+
+$$
+\boldsymbol{\Lambda}^{(2)} = \begin{pmatrix}
+0&0&0&0&1&0 \\ 1&0&0&0&0&0 \\ 0&0&0&0&0&1 \\ 0&1&0&0&0&0
+\end{pmatrix}
+$$
+
+::: {.links}
+```mathematica
+Subscript[Λ, 1] = {{0, 0, 0, 0, 1, 0}, {0, 0, 1, 0, 0, 0},
+   {0, 0, 0, 0, 0, 1}, {0, 0, 0, 1, 0, 0}};
+Subscript[Λ, 2] = {{0, 0, 0, 0, 1, 0}, {1, 0, 0, 0, 0, 0},
+   {0, 0, 0, 0, 0, 1}, {0, 1, 0, 0, 0, 0}};
+Table[Subscript[Λ, e] . psys, {e, nel}]
+```
+:::
+:::
+
+::: {.schritt zeige="system last modell raster block1"}
+### Element 1 im System
+
+Der Zusammenbau ist derselbe wie in Vorlesung 3:
+
+$$
+\mathbf{K}_{sys} = \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\,\mathbf{K}^e\,\boldsymbol{\Lambda}^e
+$$
+
+Element 1 ist waagerecht, $\alpha^{(1)} = 0$. Von seiner $4 \times 4$-Matrix sind nur die Einträge zu $p_1^{(1)}$ und
+$p_2^{(1)}$ besetzt, im System also die Zeilen und Spalten von $p_5$ und $p_3$:
+
+$$
+\frac{EA}{L}\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+\quad\text{bei } (p_5, p_3)
+$$
+:::
+
+::: {.schritt zeige="system last modell raster block1 block2"}
+### Element 2 im System
+
+Element 2 liegt unter $45°$, $c = s = \tfrac{1}{\sqrt2}$, also $c^2 = cs = s^2 = \tfrac12$. Alle 16 Einträge sind
+besetzt, im System bei $p_1$, $p_2$, $p_5$, $p_6$:
+
+$$
+\mathbf{K}^{(2)} = \frac{EA}{2\sqrt2\,L}
+\begin{pmatrix}
+1 & -1 & 1 & -1 \\ -1 & 1 & -1 & 1 \\ 1 & -1 & 1 & -1 \\ -1 & 1 & -1 & 1
+\end{pmatrix}
+$$
+
+Am gemeinsamen Knoten $K$ überlappen sich die Blöcke, dort wird addiert (dunkel).
+
+```mathematica
+Ksys = Sum[Transpose[
+       Subscript[Λ, e]] . Ke .
+      Subscript[Λ, e], {e, nel}] /. datafe;
+Ksys // MatrixForm
+```
+:::
+
+::: {.schritt zeige="system last modell raster block1 block2 nullzeile"}
+### Eine leere Zeile
+
+Zeile und Spalte von $p_4$ sind **ganz null**. $p_4$ ist die senkrechte Verschiebung des Knotens $A$, und dort
+hängt nur der waagerechte Stab 1. Quer zu seiner Achse hat er keine Steifigkeit.
+
+Ohne Lager wäre $\mathbf{K}_{sys}$ ohnehin singulär: Das ganze Fachwerk könnte sich starr verschieben und drehen.
+Erst die Lager machen das System lösbar, hier hält das Festlager $A$ den Knoten auch senkrecht.
+:::
+
+::: {.schritt zeige="system last modell lager"}
+### Lager und Lasten
+
+Die Lager halten $A$ und $B$ fest: $p_1 = p_2 = p_3 = p_4 = 0$. Dort wirken die **unbekannten Lagerkräfte**
+$q_1 \dots q_4$. Am Knoten $K$ sind die Kräfte bekannt, $q_5 = 0$, $q_6 = -F$:
+
+$$
+\mathbf{q}_{sys} = \begin{pmatrix} q_1 & q_2 & q_3 & q_4 & 0 & -F \end{pmatrix}^\mathsf{T}
+$$
+
+Sechs Gleichungen, sechs Unbekannte: $q_1 \dots q_4$, $p_5$, $p_6$. Mathematica löst sie in einem Schritt:
+
+$$
+\begin{aligned}
+p_5 &= \frac{FL}{EA} = 0{,}476\,\text{mm} \\
+p_6 &= -(1 + 2\sqrt2)\,\frac{FL}{EA} = -1{,}823\,\text{mm} \\
+q_1 &= q_2 = F, \qquad q_3 = -F, \qquad q_4 = 0
+\end{aligned}
+$$
+
+```mathematica
+qsys = {q1, q2, q3, q4, 0, -F};
+gl = Thread[Ksys . psys == qsys] /.
+    {p1 -> 0, p2 -> 0, p3 -> 0, p4 -> 0};
+lsg = Solve[gl, {q1, q2, q3, q4, p5, p6}]
+plsg = psys /. {p1 -> 0, p2 -> 0, p3 -> 0,
+      p4 -> 0} /. lsg[[1]];
+plsg /. data // N
+```
+:::
+
+::: {.schritt zeige="system lager verformt"}
+### Die verformte Konsole
+
+Der Knoten $K$ wandert nach rechts unten, in der Zeichnung $200$-fach überhöht. Die Lagerkräfte halten der Last das
+Gleichgewicht: Oben zieht die Wand nach links ($q_3 = -F$), unten drückt sie nach rechts und oben ($q_1 = q_2 = F$).
+
+Probe: $\sum F_x = q_1 + q_3 = 0$, $\sum F_y = q_2 + q_4 - F = 0$.
+:::
+
+::::
+
+## Stabkräfte und Spannungen
+
+:::: {.scrolly svg="../grafiken/fachwerk/konsole.svg"}
+
+::: {.schritt zeige="system stabkraefte verformt"}
+### Lokal auswerten
+
+Für jedes Element holen wir die globalen Verschiebungen aus dem System und drehen sie in die Stabrichtung:
+
+$$
+\mathbf{p}_\mathrm{L}^e = \mathbf{T}^e\,\boldsymbol{\Lambda}^e\,\mathbf{p}_{sys}
+$$
+
+$$
+\mathbf{p}_\mathrm{L}^{(1)} = \frac{FL}{EA}\begin{pmatrix} 1 \\ 0 \end{pmatrix},
+\qquad
+\mathbf{p}_\mathrm{L}^{(2)} = \frac{FL}{EA}\begin{pmatrix} -2 \\ 0 \end{pmatrix}
+$$
+
+Stab 1 wird länger, Stab 2 kürzer. Danach geht es weiter wie in Vorlesung 3: Dehnung, Spannung, Stabkraft,
+
+$$
+\begin{aligned}
+\sigma^e &= E^e\,\mathbf{N}^e{}'\,\mathbf{T}^e\,\boldsymbol{\Lambda}^e\,\mathbf{p}_{sys} \\
+S^e &= A^e\,\sigma^e
+\end{aligned}
+$$
+
+::: {.links}
+```mathematica
+pL = Table[Te . Subscript[Λ, e] . plsg, {e, nel}] /. datafe // Simplify
+Ne = {Subscript[x, e]/Subscript[L, e], 1 - Subscript[x, e]/Subscript[L, e]};
+sige = Table[Subscript[Em, e] D[Ne, Subscript[x, e]] . Te .
+       Subscript[Λ, e] . plsg, {e, nel}] /. datafe // Simplify
+Se = Table[Subscript[A, e] sige[[e]], {e, nel}] /. datafe // Simplify
+{sige, Se} /. data // N
+```
+:::
+:::
+
+::: {.schritt zeige="system stabkraefte verformt"}
+### Stabkraft direkt aus den Verschiebungen
+
+Beim linearen Element ist die Dehnung konstant, $\varepsilon^e = (p_{1,\mathrm{L}}^e - p_{2,\mathrm{L}}^e)/L^e$. Die
+Stabkraft folgt also direkt aus der Längenänderung, ohne Ansatzfunktionen:
+
+$$
+\begin{aligned}
+S^e &= \frac{E^e A^e}{L^e}\,\big(p_{1,\mathrm{L}}^e - p_{2,\mathrm{L}}^e\big) \\
+&= \frac{E^e A^e}{L^e}\,\big((p_1^e - p_2^e)\cos\alpha^e + (p_3^e - p_4^e)\sin\alpha^e\big)
+\end{aligned}
+$$
+
+Für die Konsole mit $p_1 = \dots = p_4 = 0$:
+
+$$
+\begin{aligned}
+S^{(1)} &= \frac{EA}{L}\,p_5 = F \\
+S^{(2)} &= \frac{EA}{\sqrt2\,L}\Big(\frac{p_5}{\sqrt2} + \frac{p_6}{\sqrt2}\Big)
+= \frac{EA}{2L}\,(p_5 + p_6) = -\sqrt2\,F
+\end{aligned}
+$$
+
+Die Stabkraft ist Federsteifigkeit $E^eA^e/L^e$ mal Längenänderung, wie bei einer Feder.
+
+```mathematica
+Table[Subscript[Em, e] Subscript[A, e]/
+      Subscript[L, e] {1, -1} . Te .
+      Subscript[Λ, e] . plsg, {e, nel}] /.
+   datafe // Simplify
+```
+:::
+
+::: {.schritt zeige="system stabkraefte verformt"}
+### Das Ergebnis
+
+| Stab | $\varepsilon^e$ | $\sigma^e$ in MPa | $S^e$ |
+|:-:|:-:|:-:|:-:|
+| 1 | $4{,}76 \cdot 10^{-4}$ | $100$ | $F$ (Zug) |
+| 2 | $-6{,}73 \cdot 10^{-4}$ | $-141{,}4$ | $-\sqrt2\,F$ (Druck) |
+
+Zug rot, Druck blau. Die Stabkraft ist im ganzen Stab konstant, deshalb reicht ein Element je Stab.
+:::
+
+::: {.schritt zeige="system last stabkraefte knoten"}
+### Vergleich mit der Technischen Mechanik
+
+Das Fachwerk ist statisch bestimmt, die TM liefert die Stabkräfte aus dem **Knotengleichgewicht** an $K$. Die
+Stabkräfte werden als Zug angetragen, sie zeigen vom Knoten weg:
+
+$$
+\begin{aligned}
+\textstyle\sum F_x &= -S^{(1)} - \tfrac{1}{\sqrt2}S^{(2)} = 0 \\
+\textstyle\sum F_y &= -\tfrac{1}{\sqrt2}S^{(2)} - F = 0
+\end{aligned}
+$$
+
+Also $S^{(2)} = -\sqrt2\,F$ und $S^{(1)} = F$, **genau** wie mit der FEM.
+
+Auch die Verschiebungen sind exakt: Bei Fachwerken mit Knotenlasten macht das lineare Element keinen Fehler.
+
+::: {.vertiefung titel="Ausführlicher: die Verschiebung mit der Energie prüfen"}
+Die Arbeit der Last ist gleich der Formänderungsenergie der Stäbe (Satz von Clapeyron):
+
+$$
+\frac12\,F\,|p_6| = \sum_e \frac{(S^e)^2 L^e}{2E^eA^e}
+= \frac{F^2L}{2EA} + \frac{2F^2\,\sqrt2 L}{2EA}
+$$
+
+Daraus $|p_6| = (1 + 2\sqrt2)\,FL/(EA)$, wie oben. In der TM kennen Sie das als Satz von Castigliano oder als
+Arbeitssatz.
+:::
+:::
+
+::::
+
+## Statisch unbestimmt: ein dritter Stab
+
+:::: {.scrolly svg="../grafiken/fachwerk/konsole.svg"}
+
+::: {.schritt zeige="system last modell raster block1 block2 streichen"}
+### Nur die freien Freiheitsgrade
+
+Mit den Lagern haben wir zweierlei gerechnet: die Verschiebungen **und** die Lagerkräfte. Braucht man nur die
+Verschiebungen, geht es kürzer. Die Zeilen von Lager-Freiheitsgraden enthalten die unbekannten Lagerkräfte, ihre
+Spalten werden mit $p = 0$ multipliziert. Beide kann man **streichen**.
+
+Übrig bleibt das System der **freien** Freiheitsgrade, hier $2 \times 2$:
+
+$$
+\frac{EA}{L}
+\begin{pmatrix}
+1 + \tfrac{1}{2\sqrt2} & \tfrac{1}{2\sqrt2} \\[1mm]
+\tfrac{1}{2\sqrt2} & \tfrac{1}{2\sqrt2}
+\end{pmatrix}
+\begin{pmatrix} p_5 \\ p_6 \end{pmatrix}
+= \begin{pmatrix} 0 \\ -F \end{pmatrix}
+$$
+
+So rechnen wir in den Übungen, nur einen Schritt früher: Die Lagerfreiheitsgrade bekommen gar keine Nummer. Ihre
+Spalten in $\boldsymbol{\Lambda}^e$ lassen wir gleich weg, statt sie später aus $\mathbf{K}_{sys}$ zu streichen.
+:::
+
+::: {.schritt zeige="system last stab3"}
+### Ein dritter Stab
+
+Wir setzen einen dritten Stab von oben an, symmetrisch zu Stab 2: von $C$ an der Wand unter $\alpha^{(3)} = -45°$
+zum Knoten $K$.
+
+Jetzt hat der Knoten $K$ drei Stäbe, aber nur zwei Gleichgewichtsbedingungen. Das Fachwerk ist **statisch
+unbestimmt**, die TM kommt mit dem Knotengleichgewicht allein nicht mehr aus.
+
+Für die FEM ändert sich fast nichts: ein Element mehr, ein Summand mehr in $\mathbf{K}_{sys}$.
+:::
+
+::: {.schritt zeige="system last stab3 raster streichen"}
+### Das reduzierte System
+
+Wir behalten nur die freien Freiheitsgrade $p_5$, $p_6$ am Knoten $K$. Alle drei Elemente enden in $K$, alle drei
+haben dieselbe Inzidenzmatrix, $4 \times 2$:
+
+$$
+\boldsymbol{\Lambda}^{e} = \begin{pmatrix} 1&0 \\ 0&0 \\ 0&1 \\ 0&0 \end{pmatrix}
+$$
+
+Die Spalten der Wandknoten lassen wir gleich weg: Zu $p_2^e$ und $p_4^e$ an der Wand gehört kein
+Systemfreiheitsgrad. Zusammengebaut:
+
+$$
+\mathbf{K}_{sys} = \frac{EA}{L}
+\begin{pmatrix} 1 + \tfrac{1}{\sqrt2} & 0 \\ 0 & \tfrac{1}{\sqrt2} \end{pmatrix}
+$$
+
+Die Kopplung fällt weg: Die Beiträge von Stab 2 und 3 heben sich wegen der Symmetrie auf.
+
+::: {.links}
+```mathematica
+nel = 3;
+datafe3 = Join[datafe, {Subscript[Em, 3] -> Em,
+    Subscript[A, 3] -> A, Subscript[L, 3] -> Sqrt[2] L,
+    Subscript[α, 3] -> -Pi/4}];
+psys = {p5, p6};
+Do[Subscript[Λ, e] = {{1, 0}, {0, 0}, {0, 1}, {0, 0}}, {e, nel}];
+Ksys = Sum[Transpose[Subscript[Λ, e]] . Ke .
+      Subscript[Λ, e], {e, nel}] /. datafe3 // Simplify;
+Ksys // MatrixForm
+lsg = Solve[Thread[Ksys . psys == {0, -F}], psys]
+plsg = psys /. lsg[[1]];
+Se = Table[Subscript[A, e] Subscript[Em, e] D[Ne, Subscript[x, e]] .
+       Te . Subscript[Λ, e] . plsg, {e, nel}] /. datafe3 // Simplify
+```
+:::
+:::
+
+::: {.schritt zeige="system stab3 stabkraefte3 verformt3"}
+### Ein Nullstab
+
+Ergebnis:
+
+$$
+\begin{aligned}
+p_5 &= 0, \qquad p_6 = -\sqrt2\,\frac{FL}{EA} = -0{,}673\,\text{mm} \\
+S^{(1)} &= 0, \qquad S^{(2)} = -\frac{F}{\sqrt2}, \qquad S^{(3)} = \frac{F}{\sqrt2}
+\end{aligned}
+$$
+
+Der Knoten sinkt senkrecht nach unten, weniger als halb so weit wie vorher (in der Zeichnung $400$-fach
+überhöht). Stab 1 ist ein **Nullstab**: Er wird
+nicht gedehnt. Die Last teilen sich die beiden Schrägstäbe, oben Zug, unten Druck.
+
+Die TM bräuchte für dieses Ergebnis die Verformungen (etwa das Kraftgrößenverfahren). Die FEM rechnet statisch
+bestimmte und unbestimmte Fachwerke **gleich**.
+
+::: {.aufgabe}
+**Ausprobieren:** Im Beispiel [Wandkonsole: Fachwerk mit Stabelementen](../beispiele/fachwerk-konsole/index.html)
+verschieben Sie den unteren Wandknoten, drehen die Last und schalten den dritten Stab zu. Wann wird ein Stab zum
+Nullstab? Wie ändert sich die Verschiebung von $K$, wenn der Schrägstab flacher wird?
+:::
+:::
+
+::::
+
+## Zusammenfassung
+
+:::: {.scrolly svg="../grafiken/fachwerk/zusammenfassung.svg"}
+
+::: {.schritt zeige="element"}
+### Das Fachwerkstab-Element
+
+- Lineares Stabelement, gedreht um $\alpha^e$ (von der globalen $x$-Achse zur Stabachse, Anfang → Ende).
+- Vier globale Freiheitsgrade: $p_1^e$, $p_3^e$ am Ende ($x$, $y$), $p_2^e$, $p_4^e$ am Anfang.
+- Kleine Verschiebungen: Nur die Projektion auf die Stabachse dehnt den Stab,
+  $\mathbf{p}_\mathrm{L}^e = \mathbf{T}^e\mathbf{p}^e$.
+- $\mathbf{K}^e = \mathbf{T}^{e\mathsf{T}}\mathbf{K}_\mathrm{L}^e\mathbf{T}^e$, $4 \times 4$, mit $c^2$, $cs$, $s^2$.
+- Spannung und Stabkraft:
+  $\sigma^e = E^e\,\mathbf{N}^e{}'\,\mathbf{T}^e\boldsymbol{\Lambda}^e\mathbf{p}_{sys}$, $S^e = A^e\sigma^e$.
+:::
+
+::: {.schritt zeige="element ablauf"}
+### Ablauf für ein Fachwerk
+
+1. Knoten, Stäbe und Freiheitsgrade festlegen, je Knoten waagerecht und senkrecht.
+2. Je Stab $L^e$, $\alpha^e$, $E^e$, $A^e$; den Winkel vom Anfangs- zum Endknoten.
+3. $\mathbf{K}^e$ aus der Formel, für alle Stäbe dieselbe.
+4. $\boldsymbol{\Lambda}^e$ ($4 \times n$): welcher Systemfreiheitsgrad zu welchem Elementfreiheitsgrad gehört.
+5. $\mathbf{K}_{sys} = \sum_e \boldsymbol{\Lambda}^{e\mathsf{T}}\mathbf{K}^e\boldsymbol{\Lambda}^e$.
+6. Lager einsetzen (oder Lagerzeilen streichen) und lösen.
+7. Je Stab $\mathbf{p}_\mathrm{L}^e$, Spannung und Stabkraft.
+:::
+
+::: {.schritt zeige="element ablauf exakt"}
+### Exakt
+
+Mit Lasten nur an den Knoten ist die Stabkraft in jedem Stab konstant. Das lineare Element enthält diese Lösung:
+**Ein Element je Stab ist exakt**, für statisch bestimmte und unbestimmte Fachwerke.
+:::
+
+::::
+
+## Lernblatt
+
+Die Kernzusammenhänge dieser Vorlesung auf einer Seite: das Element, die Transformation und der Ablauf. Zum
+Ausdrucken und Wiederholen.
+
+- [Der Fachwerkstab (PDF)](../lernblaetter/05-fachwerkstab.pdf){target="_blank"}
+
+## Übungen mit Mathematica
+
+In den Übungen sind die Lager schon herausgenommen: Nummeriert werden nur die **freien** Freiheitsgrade.
+$\mathbf{K}^e$ steht fertig in den Hinweisen, es geht ums Zusammenbauen und Auswerten.
+
+::: {.aufgabe}
+**Dreieck aus drei Stäben.** Ein Dreieck mit den Seiten $3a$, $4a$, $5a$ ist an einer Wand gelagert und trägt die
+Last $2F$. Drei Freiheitsgrade: Verschiebungen, Stabkräfte, Spannungen.
+
+[Aufgabe herunterladen (Mathematica)](../mathematica/05-fachwerk-dreieck-task.nb){download="05-fachwerk-dreieck-task.nb"}
+:::
+
+::: {.aufgabe}
+**Fachwerk aus fünf Stäben.** Ein Fachwerk mit fünf Stäben und fünf Freiheitsgraden, die Kraft greift schräg an.
+Welche Stäbe sind auf Zug, welche auf Druck beansprucht?
+
+[Aufgabe herunterladen (Mathematica)](../mathematica/05-fachwerk-fuenf-staebe-task.nb){download="05-fachwerk-fuenf-staebe-task.nb"}
+:::
+
+::: {.aufgabe}
+**Drei Stäbe an einem Knoten.** Drei Stäbe unter verschiedenen Winkeln treffen sich in einem Knoten, ein Lager ist
+verschieblich. Verschiebungen, Stabkräfte und die Verschiebung in der Mitte eines Stabes.
+
+[Aufgabe herunterladen (Mathematica)](../mathematica/05-fachwerk-drei-staebe-task.nb){download="05-fachwerk-drei-staebe-task.nb"}
+:::
+
+::: {.aufgabe}
+**Dachbinder: Kraft aus einer gemessenen Verschiebung.** Am Lager eines Dachbinders wird eine Verschiebung gemessen.
+Wie groß ist die Last? Und welche Last hält das Zugband gerade noch aus?
+
+[Aufgabe herunterladen (Mathematica)](../mathematica/05-fachwerk-dachbinder-task.nb){download="05-fachwerk-dachbinder-task.nb"}
+:::
